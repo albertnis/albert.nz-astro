@@ -1,0 +1,13 @@
+---
+import {
+  Image,
+  type LocalImageProps,
+  type RemoteImageProps,
+} from "astro:assets";
+
+type Props = LocalImageProps | RemoteImageProps;
+
+const props = Astro.props;
+---
+
+<Image format="webp" {...props} />

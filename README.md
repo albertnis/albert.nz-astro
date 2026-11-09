@@ -45,9 +45,9 @@ Any static assets, like images, can be placed in the `public/` directory.
 
 All commands are run from the root of the project, from a terminal:
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
+| Command                | Action                                           |
+| :--------------------- | :----------------------------------------------- |
+| `pnpm install`         | Installs dependencies                            |
 | `pnpm dev`             | Starts local dev server at `localhost:4321`      |
 | `pnpm build`           | Build your production site to `./dist/`          |
 | `pnpm preview`         | Preview your build locally, before deploying     |
@@ -61,3 +61,23 @@ Check out [our documentation](https://docs.astro.build) or jump into our [Discor
 ## Credit
 
 This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
+
+## Migrating posts from old site
+
+Copy folder from `/content/[slug]` of old repo to `/src/content/[slug]` in this repo
+
+Replace standard images:
+
+```re
+^!\[([^\]]*)\]\(([^)]+)\)$
+```
+
+with
+
+```mdx
+import url from "$2";
+
+<BlogImage src={url} alt="$1" />
+```
+
+`date` -> `pubDate`
