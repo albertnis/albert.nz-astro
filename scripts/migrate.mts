@@ -2,6 +2,7 @@
 
 import path from "node:path";
 import { readFile, writeFile, rm } from "node:fs/promises";
+import { execSync } from "node:child_process";
 
 function getSlug(relPath: string) {
   const extPos = relPath.lastIndexOf(".");
@@ -135,3 +136,4 @@ await new Promise<void>((res) =>
   }, 1000),
 );
 console.log(`${inputPath}\n-> ${outputPath}`);
+execSync(`code ${outputPath}`);
