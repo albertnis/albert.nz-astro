@@ -1,5 +1,5 @@
 ---
-title: 'A Cursory Revelation'
+title: A Cursory Revelation
 description: Learning about the benefits of gaming mice, on a budget
 date: 2016-04-09T11:47:25+1300
 accent: rgb(234, 156, 9)

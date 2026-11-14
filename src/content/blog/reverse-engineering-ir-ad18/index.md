@@ -6,7 +6,7 @@ accent: rgb(24, 170, 132)
 tags: [technology]
 ---
 
-![Broadlink RM3 Mini3][rm3]
+![Broadlink RM3 Mini3](./rm3.jpg)
 
 The humble Wi-Fi IR blaster is a powerful tool in home automation. Suddenly any device with a traditional remote control can be commanded over the air. With my [Broadlink RM Mini 3][rm3-store] and its [Home Assistant Component][bl-ha], all I need to do is tell Home Assistant to send a packet to the blaster and it will do the job! I want to answer a couple of questions here:
 
@@ -121,7 +121,6 @@ I noticed that all payload values were multiples of 15, and that 9 multiples of 
 
 The humble IR remote is a powerful tool and, thanks to IR blasters, is one that can be integrated into a home automation system effectively. It's been fascinating to learn about how the IR messaging works and the encodings people use to store and share codes. I have found that reverse-engineering remote controls can be a surprisingly engaging challenge - a challenge which is extra rewarding when it works. At \$25 for one of these little blasters, it's hard not to recommend getting one!
 
-[rm3]: ./rm3.jpg
 [rm3-store]: https://www.aliexpress.com/item/Broadlink-RM-Mini-3-mini3-WIFI-IR-Remote-Control-For-Smart-Home-Automation-by-APP-For/32907686132.html
 [bl-ha]: https://www.home-assistant.io/components/broadlink/
 [ar-ry13]: https://github.com/albertnis/fujitsu-ar-ry13-ir-codes

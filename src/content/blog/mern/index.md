@@ -9,7 +9,7 @@ accent: rgb(70, 140, 152)
 tags: [technology]
 ---
 
-![][one]
+![](./mern-1.png)
 
 _Beautifully generic._
 
@@ -23,27 +23,27 @@ From this precept, Level was born. The idea of Level is to make content editing 
 
 First of all, the user scrolls to the bottom of the page to find the login link:
 
-![][two]
+![](./mern-2.png)
 
 Clicking this link shows the login form, where credentials can be entered:
 
-![][three]
+![](./mern-3.png)
 
 If the credentials are correct, the page enters editing mode. This is all done with no page reloads or redirects.
 
-![][four]
+![](./mern-4.png)
 
 Dynamic fields are now editable throughout the page. As the user edits a field, the save status is shown in the toolbar. Changes are sent to the server, debounced by several seconds from user input to prevent request spamming.
 
-![][five]
+![](./mern-5.png)
 
 The user is notified when the server has received and stored changes:
 
-![][six]
+![](./mern-6.png)
 
 The process allows for simple editing. The user can see what field they are editing, can toggle spellcheck, and can logout at any time.
 
-![][seven]
+![](./mern-7.png)
 
 ## The Technical Details
 
@@ -71,11 +71,3 @@ What an adventure! Five years ago, I avoided JavaScript where possible. So much 
 - **I recommend source maps**. I'll admit it: I barely realised what a source map was, let alone how it could help me. That was, until halfway through the project. Webpack can easily generate source maps and it makes debugging many times easier than probing code with 'console.log'.
 
 While Level is most certainly a solution looking for a problem, the app has taught me a great deal about full-stack development. Relatively simple projects like this are great for getting to grips with new ways of doing things, especially in a world with so many JavaScript frameworks floating around. I don't have access to a Node.js host for Level, but if I ever needed a simple single page for something, I might just dust off Level someday.
-
-[one]: ./mern-1.png
-[two]: ./mern-2.png
-[three]: ./mern-3.png
-[four]: ./mern-4.png
-[five]: ./mern-5.png
-[six]: ./mern-6.png
-[seven]: ./mern-7.png

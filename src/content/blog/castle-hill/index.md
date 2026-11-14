@@ -10,30 +10,22 @@ The flat took a day trip to this strange stony place, and plenty of adventures w
 
 It was easy to explore between the large boulders which make up the landscape.
 
-![][rocks]
+![](./castle-1.jpg)
 
 The others explored along the top of a rock cluster.
 
-![][three]
+![](./castle-2.jpg)
 
-![][one]
+![](./castle-4.jpg)
 
 I decided to head up Castle Hill to seek out some views.
 
-![][grass]
+![](./castle-3.jpg)
 
-![][me]
+![](./castle-5.jpg)
 
 From the top of the hill, there were fantastic views of the grassland below, as well as the mountains beyond.
 
-![][panorama]
+![](./castle-6.jpg)
 
-![][hills]
-
-[rocks]: ./castle-1.jpg
-[three]: ./castle-2.jpg
-[grass]: ./castle-3.jpg
-[one]: ./castle-4.jpg
-[me]: ./castle-5.jpg
-[panorama]: ./castle-6.jpg
-[hills]: ./castle-7.jpg
+![](./castle-7.jpg)

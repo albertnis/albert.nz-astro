@@ -5,9 +5,31 @@ import {
   type RemoteImageProps,
 } from "astro:assets";
 
-type Props = LocalImageProps | RemoteImageProps;
+type Props = (LocalImageProps | RemoteImageProps) & {
+  wide?: boolean;
+};
 
 const props = Astro.props;
 ---
 
-<Image format="webp" {...props} />
+<figure class:list={[{ wide: props.wide }]}>
+  <Image format="webp" {...props} />
+  {
+    Astro.slots.has("caption") && (
+      <figcaption>
+        <slot name="caption" />
+      </figcaption>
+    )
+  }
+  {
+    !Astro.slots.has("caption") && props.alt && (
+      <figcaption>{props.alt}</figcaption>
+    )
+  }
+</figure>
+
+<style>
+  figure.wide {
+    width: 110%;
+  }
+</style>

@@ -20,47 +20,47 @@ The rest of this article is a compressed version of the <a data-sveltekit-reload
 
 The Kinect camera is positioned above the keyboard, as shown by this IR frame:
 
-![IR frame showing camera positioning][raw-unpressed]
+![IR frame showing camera positioning](./raw-unpressed.jpg)
 
 The keyboard is extracted from the depth frame (not pictured) using perspective warp on manually-selected points. After applying a bilateral filter to remove some noise, the following frame is obtained:
 
-![Normalised depth frame after warp][norm-unpressed]
+![Normalised depth frame after warp](./norm-unpressed.png)
 
 Keys are manually overlaid over this image. These rectangles will be used as key masks for key depth tracking in a future step.
 
-![Normalised depth frame after warp with key overlay][norm-unpressed-overlay]
+![Normalised depth frame after warp with key overlay](./norm-unpressed-overlay.png)
 
 This unpressed state is used to create a difference image for successive frames. Each pixel in this difference image has a value of millimetres below its initial, unpressed state. When unpressed, it looks like this:
 
-![Unpressed normalised difference image][col-norm-unpressed]
+![Unpressed normalised difference image](./col-norm-unpressed.png)
 
 It's basically black, because the keyboard is essentially still in its initial state. Each key's rectangle is used as a mask within which the mean pixel value is calculated (shown in red for the A3 key). Each mean value is assigned to its key. Additionally assigned is an n=5 rolling average of this value (shown in blue).
 
 When pressed, the depth reflects the change:
 
-![Pressed normalised difference image][col-norm-pressed]
+![Pressed normalised difference image](./col-norm-pressed.png)
 
 We'll get to the velocity value (shown in green) later, but first there is an important consideration to make when tracking keypresses. Often hands cover unpressed keys while playing. It is important to exclude from the difference image any pixels belonging to hands. To achieve this, I made a simple hand detection procedure. Pixels a certain distance above the keyboard are thresholded:
 
-![Hand threshold mask][hand1]
+![Hand threshold mask](./hand1.png)
 
 These pixels include hands and a smattering of noise. To remove the noise, an image opening step was applied. A further dilation made the hand area more conservative, in an attempt to approximately cover parts of fingers near the key level.
 
-![Opened and dilated hand threshold mask][hand2]
+![Opened and dilated hand threshold mask](./hand2.png)
 
 Finally, this mask was subtracted from the key mask before finding average depths. Here's an example of such a combined mask. It can be seen the subtraction of the hand frame has taken a 'nibble' out of the otherwise rectangular key mask.
 
-![Key mask with hand region subtracted][hand3]
+![Key mask with hand region subtracted](./hand3.png)
 
 Each key depth mean obtained from these masks is tracked and used to generate a rolling average. When this average exceeds the press depth required for the key to sound (measured at about 4.5mm on my piano), the reverse difference method is used to work out how quickly the key was going when it reached sounding point. The following graph shows how this occurs. A gradient is calculated using the points straddling the point of sound line.
 
-![Keypress detection overview][keypressgraph]
+![Keypress detection overview](./keypressflat.svg)
 
 ## Results
 
 Various keys were pressed multiple times with varying volumes. Using a microphone recording and Adobe Audition, the peak amplitude of each keypress was extracted from an audio recording. These amplitude values were used as a baseline to which the calculated press velocities were compared. Plotting calculated keypress velocity against measured audio levels yielded the following graph:
 
-![Results overview][resultsgraph]
+![Results overview](./aggregateflat.svg)
 
 Which is great! Lines were matched with R<sup>2</sup> values ranging from 0.81 to 0.92.
 
@@ -71,14 +71,4 @@ Which is great! Lines were matched with R<sup>2</sup> values ranging from 0.81 t
 - **Investigation into keypress detection robustness.** A wide range of keys should be tested and compared to audio amplitudes. Do, say, lower keys make less sound for the same press velocity? Does each keyboard benefit from an individual calibration 'profile' of some sort?
 - **Investigation into camera positioning.** Distance is a big one here. One application of VMIDI2 may well be hanging a Kinect sensor over a publicly accessible keyboard. Keeping the sensor well out of reach would be ideal, and it would be worth testing the effect of distance on accuracy. Angle may likewise be useful to test.
 
-[col-norm-pressed]: ./col-norm-pressed.png
-[col-norm-unpressed]: ./col-norm-unpressed.png
-[norm-unpressed]: ./norm-unpressed.png
-[raw-unpressed]: ./raw-unpressed.jpg
-[norm-unpressed-overlay]: ./norm-unpressed-overlay.png
-[hand1]: ./hand1.png
-[hand2]: ./hand2.png
-[hand3]: ./hand3.png
-[keypressgraph]: ./keypressflat.svg
-[resultsgraph]: ./aggregateflat.svg
 [akbari]: http://www.cs.uleth.ca/~cheng/papers/nime2015.pdf

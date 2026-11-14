@@ -1,5 +1,5 @@
 ---
-title: 'Obfuscator'
+title: Obfuscator
 description: Highlighting the potentially hilarious flaws of modern computer translators
 date: 2016-11-05T21:23:25+1300
 accent: rgb(184, 43, 59)

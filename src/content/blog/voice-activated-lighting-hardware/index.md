@@ -26,9 +26,9 @@ I had been thinking of implementing a WiFi control system for a while, but never
 
 The ElectroDragon ESP LED Strip Board essentially consists of an ESP8266 microcontroller with input terminals for power and output terminals for and LED strip. The coolest part is that it's designed to be powered with a single supply. Just plug in a power supply to suit your strip, select the correct pin jumper settings and all voltage regulation will be taken care of. The board is a small package and even comes with an injection-moulded enclosure and leads for power input and output. Here's how I set it up for a 'dumb' 12V RGB strip and a 'smart' (SK6812) 5V RGBW strip.
 
-![][12v]
+![](./12V-annotated.jpg)
 
-![][5v]
+![](./5V-annotated.jpg)
 
 ## Programming an ESP8266
 
@@ -41,7 +41,7 @@ Actually getting code on the ESP8266 is harder than a regular Arduino. It's surp
 
 Here's what my programming setup looks like with a CP2102 USB to TTL adapter:
 
-![][cp2102]
+![](./CP2102-annotated.jpg)
 
 ## All About Lightt
 
@@ -75,7 +75,4 @@ I love being able to program a WiFi-controlled microcontroller. It allows for so
 
 [esp led strip board]: http://www.electrodragon.com/product/esp-led-strip-board/
 [esp8266 arduino core]: https://github.com/esp8266/Arduino
-[12v]: ./12V-annotated.jpg
-[5v]: ./5V-annotated.jpg
-[cp2102]: ./CP2102-annotated.jpg
 [lightt]: https://github.com/albertnis/lightt

@@ -28,34 +28,34 @@ climate:
     max_temp: 30
     temp_step: 1
     modes:
-      - 'off'
-      - 'auto'
-      - 'cool'
-      - 'dry'
-      - 'fan_only'
-      - 'heat'
+      - "off"
+      - "auto"
+      - "cool"
+      - "dry"
+      - "fan_only"
+      - "heat"
     fan_modes:
-      - 'Auto'
-      - 'Quiet'
-      - 'Low'
-      - 'Med'
-      - 'High'
+      - "Auto"
+      - "Quiet"
+      - "Low"
+      - "Med"
+      - "High"
     swing_modes:
-      - 'Off'
-      - 'Vertical'
-      - 'Horizontal'
-      - 'Both'
-    power_command_topic: 'flat/lounge/heatpump/power/set'
-    mode_command_topic: 'flat/lounge/heatpump/mode/set'
-    temperature_command_topic: 'flat/lounge/heatpump/temperature/set'
-    fan_mode_command_topic: 'flat/lounge/heatpump/fan/set'
-    swing_mode_command_topic: 'flat/lounge/heatpump/swing/set'
-    current_temperature_topic: 'flat/lounge/temperature/current'
+      - "Off"
+      - "Vertical"
+      - "Horizontal"
+      - "Both"
+    power_command_topic: "flat/lounge/heatpump/power/set"
+    mode_command_topic: "flat/lounge/heatpump/mode/set"
+    temperature_command_topic: "flat/lounge/heatpump/temperature/set"
+    fan_mode_command_topic: "flat/lounge/heatpump/fan/set"
+    swing_mode_command_topic: "flat/lounge/heatpump/swing/set"
+    current_temperature_topic: "flat/lounge/temperature/current"
 ```
 
 We actually don't need the MQTT command functionality that this climate entity provides as we'll just be directly monitoring the state from Node-RED. But I defined topics anyway as it won't do any harm. The heat pump looks like this on the Home Assistant dashboard:
 
-![][ha-heatpump-detail]
+![](./ha-heatpump-detail.png)
 
 Perfect! You might not have a current temperature readout at this stage, but I'll address that with a Node-RED automation later in the article. We can play around with the virtual heat pump at this stage. Obviously, the heat pump will not respond as we haven't developed an automation yet. The state on the virtual heatpump will update, however.
 
@@ -85,7 +85,7 @@ JgAGAWg0DQ0NDQ0mDQ0NJg0NDQ0NDQ0mDSYNDQ0NDQ0NJg0mDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0N
 
 Time for the fun part! I made an automation flow which will run every time the virtual heat pump's state changes. It looks like this:
 
-![Node-RED automation flow][nodered]
+![Node-RED automation flow](./node-red-heatpump.png)
 
 I'll run through the steps briefly:
 
@@ -112,7 +112,7 @@ I'll run through the steps briefly:
 
 There's just one more automation we need to set up, to get current temperature showing up in the heatpump entity. I don't have access to the heat pump's thermostat so I circumvented this by putting a [Aqara temperature sensor][aqara] in the same room. The following automation flow maps any temperature changes of that sensor to the MQTT topic which was set as the `current_temperature_topic` of our virtual heatpump:
 
-![][nodered-temp]
+![](./node-red-temperature.png)
 
 # Wrap-up
 
@@ -124,8 +124,4 @@ Without a doubt, working on this heat pump has been one of the most satisfying h
 
 [re-article]: /reverse-engineering-ac
 [climate-mqtt-docs]: https://www.home-assistant.io/components/climate.mqtt/
-[nodered]: ./node-red-heatpump.png
-[nodered-temp]: ./node-red-temperature.png
-[ha-heatpump]: ./ha-heatpump.png
-[ha-heatpump-detail]: ./ha-heatpump-detail.png
 [aqara]: https://www.aliexpress.com/item/2018-Xiaomi-Aqara-Smart-Air-Pressure-Temperature-Humidity-Environment-Sensor-Smart-control-via-Mihome-APP-Zigbee/32867769187.html?

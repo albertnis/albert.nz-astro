@@ -17,12 +17,12 @@ Here's an explanation of what I did to get these features working for me, with s
 
 Binary devices have two basic states, **on** or **off**:
 
-![Home Assistant light on][capture_on]
-![Home Assistant light off][capture_off]
+![Home Assistant light on](./capture_on.png)
+![Home Assistant light off](./capture_off.png)
 
 There is a third state, even for binary devices, which is very useful: **unavailable**:
 
-![Home Assistant light unavailable][capture_unavailable]
+![Home Assistant light unavailable](./capture_unavailable.png)
 
 An unavailable state allows home automation software to prevent commands being sent to a disconnected device. It is also useful for monitoring the health of devices, or as a failsafe. For instance, if an alarm system is powered down, other devices can be alerted to this fact. Google Assistant will also mention if devices are unavailable.
 
@@ -135,8 +135,5 @@ Leveraging the LWT and retain features of MQTT has made me realise just how usef
 [mosquitto-install]: https://mosquitto.org/download/
 [lwt]: https://www.hivemq.com/blog/mqtt-essentials-part-9-last-will-and-testament/
 [retain]: https://www.hivemq.com/blog/mqtt-essentials-part-8-retained-messages/
-[capture_on]: ./capture_on.png
-[capture_off]: ./capture_off.png
-[capture_unavailable]: ./capture_unavailable.png
 [pubsubclient]: https://github.com/knolleary/pubsubclient
 [mqtt_template]: https://www.home-assistant.io/components/light.mqtt/#template-schema
