@@ -27,9 +27,7 @@ Enter my solution: [vasestl](https://github.com/albertnis/vasestl). I opted to u
 
 The first step is to come up with an equation describing the shape. I decided to use polar co-ordinates for this process, which makes it easier to define periodic shapes that will wrap around the pot seamlessly. At each increment of height ($$z$$) and angle ($$\theta$$), the distance from the origin ($$r$$) can be defined--which yields a point in 3D space. One of the simplest options is a cylinder, which would have a mathematical definition like this:
 
-```math
-r(\theta, z) = 30
-```
+$$r(\theta, z) = 30$$
 
 With four iterations of z and 14 iterations of θ, the corresponding point cloud for this equation would look something like:
 
@@ -37,9 +35,7 @@ With four iterations of z and 14 iterations of θ, the corresponding point cloud
 
 Adding a cool swept sine pattern to this shape is as simple as incorporating the angle and offsetting it with changing z-height:
 
-```math
-r(\theta, z) = 31 + sin(12\theta + z)
-```
+$$r(\theta, z) = 31 + sin(12\theta + z)$$
 
 In the Rust code, we could consider the base cylindrical shape and the decorative "ripple" separately, representing it as something like:
 
@@ -60,13 +56,7 @@ fn r(t: f32, z: f32) -> f32 {
 
 Where this can get a bit painful is for non-circular shapes, such as squares and rectangles. These need to use a polar representation of the shape. For example, a square pot shape of side length $$s$$ would be defined as:
 
-```math
-r(\theta, z) = \begin{cases}
-   |s\cosec(\theta)| &\text{if } \pi/4 < \theta < 3\pi/4 \\
-   |s\cosec(\theta)| &\text{if } 5\pi/4 < \theta < 7\pi/4 \\
-   |s\sec(\theta)| &\text{otherwise}
-\end{cases}
-```
+$$r(\theta, z) = \begin{cases}|s\cosec(\theta)| &\text{if } \pi/4 < \theta < 3\pi/4 \\|s\cosec(\theta)| &\text{if } 5\pi/4 < \theta < 7\pi/4 \\|s\sec(\theta)| &\text{otherwise}\end{cases}$$
 
 Awkward, right? In code it's at least a tad clearer to build these shapes up piece by piece. For example, here is the definition of a pot which sweeps from a circular bottom to a square top. Once this "base shape" is defined, it is easy to add any decorative elements just like before:
 
