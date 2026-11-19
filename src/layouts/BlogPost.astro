@@ -7,6 +7,7 @@ import FormattedDate from "../components/FormattedDate.astro";
 import Header from "../components/Header.astro";
 import { dirname } from "node:path";
 import type { GeoRoute } from "../plugins/geo/types";
+import { fetchMapboxImage } from "../plugins/fetchMapboxImage";
 
 type Props = CollectionEntry<"blog">["data"] & {
   filePath: string | undefined;
@@ -26,16 +27,16 @@ const {
 
 const filedir = filePath == null ? null : dirname(filePath);
 
-async function getImageUrl() {
+async function getImageMetadata() {
   const response = await fetch(new URL(`/data/routes/${id}.json`, Astro.url));
-  const geoData = (await response.json()) as GeoRoute;
+  const geoRoute = (await response.json()) as GeoRoute;
 
-  const url = `https://api.mapbox.com/styles/v1/albertnis/ckqu3o4rn6np917qz18x1whbz/static/geojson(${JSON.stringify(geoData.pathData.lowRes)})/[${geoData.pathData.lowRes.bbox.join(",")}]/400x400?access_token=${import.meta.env.PUBLIC_MAPBOX_ACCESS_TOKEN}&format=webp`;
+  const meta = await fetchMapboxImage(geoRoute);
 
-  return url;
+  return meta;
 }
 
-const url = await getImageUrl();
+const meta = await getImageMetadata();
 ---
 
 <html lang="en">
@@ -86,14 +87,9 @@ const url = await getImageUrl();
     <Header />
     <main>
       <article>
-        <Image src={url} alt="Map" width={400} height={400} />
-        <img src={url} />
+        <Image src={meta} alt="Map" height={768} format="webp" />
         <div class="hero-image">
-          {
-            heroImage && (
-              <Image width={1020} height={510} src={heroImage} alt="" />
-            )
-          }
+          {heroImage && <Image src={heroImage} alt="" />}
         </div>
         <div class="prose">
           <div class="title">

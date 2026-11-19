@@ -3,6 +3,8 @@ import type { GeoRoute } from "./types";
 import fs from "fs/promises";
 import { haversineDistanceMetres } from "./haversineDistanceMetres";
 import crypto from "node:crypto";
+import path from "node:path";
+import { workspaceRoot } from "../../../astro.config.mjs";
 
 const BREAK_THRESHOLD_MS = 4 * 60 * 60 * 1000;
 const DISTANCE_CORRECTION_MULTIPLIER = 0.9;
@@ -10,7 +12,7 @@ const VERT_GAIN_THRESHOLD = 2;
 
 export async function gpxPathToOutput(fileUrl: URL) {
   const content = await fs.readFile(fileUrl);
-  return gpxToOutputCached(content);
+  return await gpxToOutputCached(content);
 }
 
 function gpxToOutput(gpxData: Buffer): GeoRoute {
@@ -227,20 +229,20 @@ function parseFloatNull(input: string | null | undefined): number | null {
   return parsed;
 }
 
-function withBufferCache<T>(fn: (x: Buffer) => T): (x: Buffer) => T {
-  const cache = new Map<string, T>();
+const CACHE_DIR = path.resolve(workspaceRoot, "src/.cache/geo");
 
-  return function cachedFn(x: Buffer) {
-    const hash = crypto.hash("sha256", x, "hex");
-    if (cache.has(hash)) {
-      return cache.get(hash)!;
-    }
+export async function gpxToOutputCached(x: Buffer): Promise<GeoRoute> {
+  await fs.mkdir(CACHE_DIR, { recursive: true });
 
-    const output = fn(x);
-    cache.set(hash, output);
+  const hash = crypto.hash("sha256", x, "hex").slice(0, 16);
+  const filePath = path.join(CACHE_DIR, `${hash}.json`);
 
-    return output;
-  };
+  try {
+    const buf = await fs.readFile(filePath);
+    return JSON.parse(buf.toString("utf8")) as GeoRoute;
+  } catch {
+    const geoRoute = gpxToOutput(x);
+    await fs.writeFile(filePath, JSON.stringify(geoRoute));
+    return geoRoute;
+  }
 }
-
-export const gpxToOutputCached = withBufferCache(gpxToOutput);

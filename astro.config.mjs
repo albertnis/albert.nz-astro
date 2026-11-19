@@ -40,7 +40,6 @@ export default defineConfig({
   ],
   image: {
     layout: "constrained",
-    domains: ["api.mapbox.com"],
   },
   markdown: {
     processor: satteri({
