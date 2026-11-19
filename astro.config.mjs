@@ -5,6 +5,10 @@ import sitemap from "@astrojs/sitemap";
 import { defineConfig, fontProviders, sharpImageService } from "astro/config";
 import { satteri } from "@astrojs/markdown-satteri";
 import { satteriMathMl } from "./src/plugins/satteriMathMl";
+import { fileURLToPath } from "node:url";
+import { dirname } from "node:path";
+
+export const workspaceRoot = dirname(fileURLToPath(new URL(import.meta.url)));
 
 // https://astro.build/config
 export default defineConfig({
@@ -36,6 +40,7 @@ export default defineConfig({
   ],
   image: {
     layout: "constrained",
+    domains: ["api.mapbox.com"],
   },
   markdown: {
     processor: satteri({
