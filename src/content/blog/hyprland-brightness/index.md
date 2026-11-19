@@ -89,7 +89,7 @@ fi
 
 I named this script `hypr_brightness.sh` and mapped it to my brightness keys in my `hyprland.conf` a bit like the following:
 
-```conf
+```toml
 binde = , XF86MonBrightnessDown, exec, /path/to/hypr_brightness.sh -
 binde = , XF86MonBrightnessUp, exec, /path/to/hypr_brightness.sh +
 ```
