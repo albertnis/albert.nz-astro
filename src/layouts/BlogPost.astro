@@ -73,7 +73,7 @@ const geoRoute = await getGeoRoute();
     <Header />
     <main>
       <article>
-        <BlogMap geoRoute={geoRoute} />
+        <BlogMap geoRoute={geoRoute} id={id} />
         <div class="hero-image">
           {heroImage && <Image src={heroImage} alt="" />}
         </div>

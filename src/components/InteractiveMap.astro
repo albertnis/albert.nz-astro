@@ -1,0 +1,99 @@
+---
+import { MAPBOX_STYLE_ID_DARK, MAPBOX_STYLE_ID_LIGHT } from "../consts";
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<div id="4h7f4rj" class="interactiveMap" data-route-id={id}></div>
+
+<script>
+  import * as mapboxgl from "mapbox-gl/esm";
+  import "mapbox-gl/dist/mapbox-gl.css";
+  import { MAPBOX_STYLE_ID_DARK, MAPBOX_STYLE_ID_LIGHT } from "../consts";
+
+  const el = document.getElementById("4h7f4rj");
+  if (el == null) {
+    throw new Error("Interactive map element missing");
+  }
+
+  const id = el.getAttribute("data-route-id");
+  if (id == null) {
+    throw new Error("Interactive map element has no ID attribute");
+  }
+
+  const response = await fetch(`/data/routes/${id}.json`);
+  const geoRoute = await response.json();
+
+  const mapStyle = window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? MAPBOX_STYLE_ID_DARK
+    : MAPBOX_STYLE_ID_LIGHT;
+
+  const map = new mapboxgl.Map({
+    container: el,
+    style: `mapbox://styles/${mapStyle}`,
+    bounds: geoRoute.pathData.highRes.bbox,
+    accessToken: import.meta.env.PUBLIC_MAPBOX_ACCESS_TOKEN,
+  });
+
+  function reloadRouteData() {
+    if (!map.getSource("route")) {
+      map.addSource("route", {
+        type: "geojson",
+        data: geoRoute.pathData.highRes,
+      });
+    }
+
+    if (!map.getLayer("route_layer")) {
+      map.addLayer({
+        id: "route_layer",
+        type: "line",
+        source: "route",
+        layout: {
+          "line-join": "round",
+          "line-cap": "round",
+        },
+        paint: {
+          "line-color": "#0ea5e9",
+          "line-width": 4,
+        },
+      });
+    }
+  }
+
+  map.on("idle", () => {
+    el.classList.add("loaded");
+  });
+
+  map.on("style.load", () => {
+    reloadRouteData();
+  });
+
+  window
+    .matchMedia("(prefers-color-scheme: dark)")
+    .addEventListener("change", (e) => {
+      const newStyleId = e.matches
+        ? MAPBOX_STYLE_ID_DARK
+        : MAPBOX_STYLE_ID_LIGHT;
+      if (map.loaded()) {
+        map.setStyle(`mapbox://styles/${newStyleId}`);
+      }
+    });
+</script>
+
+<style>
+  .interactiveMap {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.2s ease-in-out;
+
+    &.loaded {
+      opacity: 1;
+    }
+  }
+</style>
