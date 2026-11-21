@@ -7,36 +7,22 @@ import FormattedDate from "../components/FormattedDate.astro";
 import Header from "../components/Header.astro";
 import { dirname } from "node:path";
 import type { GeoRoute } from "../plugins/geo/types";
-import { fetchMapboxImage } from "../plugins/fetchMapboxImage";
+import BlogMap from "../components/BlogMap.astro";
 
 type Props = CollectionEntry<"blog">["data"] & {
-  filePath: string | undefined;
   id: string;
 };
 
-const {
-  title,
-  description,
-  date,
-  updatedDate,
-  heroImage,
-  routes,
-  filePath,
-  id,
-} = Astro.props;
+const { title, description, date, updatedDate, heroImage, id } = Astro.props;
 
-const filedir = filePath == null ? null : dirname(filePath);
-
-async function getImageMetadata() {
+async function getGeoRoute() {
   const response = await fetch(new URL(`/data/routes/${id}.json`, Astro.url));
   const geoRoute = (await response.json()) as GeoRoute;
 
-  const meta = await fetchMapboxImage(geoRoute);
-
-  return meta;
+  return geoRoute;
 }
 
-const meta = await getImageMetadata();
+const geoRoute = await getGeoRoute();
 ---
 
 <html lang="en">
@@ -87,7 +73,7 @@ const meta = await getImageMetadata();
     <Header />
     <main>
       <article>
-        <Image src={meta} alt="Map" height={768} format="webp" />
+        <BlogMap geoRoute={geoRoute} />
         <div class="hero-image">
           {heroImage && <Image src={heroImage} alt="" />}
         </div>

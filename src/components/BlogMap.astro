@@ -1,0 +1,88 @@
+---
+import { fetchMapboxImage } from "../plugins/fetchMapboxImage";
+import type { GeoRoute } from "../plugins/geo/types";
+import { Image } from "astro:assets";
+
+interface Props {
+  geoRoute: GeoRoute;
+}
+
+const { geoRoute } = Astro.props;
+
+const images = await fetchMapboxImage(geoRoute);
+---
+
+<div class="container">
+  <Image
+    class="dark mapImage bg"
+    src={images.dark}
+    alt="Map"
+    height={768}
+    format="webp"
+    widths={[30]}
+  />
+  <Image
+    class="dark mapImage"
+    src={images.dark}
+    alt="Map"
+    height={768}
+    format="webp"
+  />
+  <Image
+    class="light mapImage bg"
+    src={images.light}
+    alt="Map"
+    height={768}
+    format="webp"
+    widths={[30]}
+  />
+  <Image
+    class="light mapImage"
+    src={images.light}
+    alt="Map"
+    height={768}
+    format="webp"
+  />
+</div>
+
+<style>
+  .container {
+    border: 1px solid red;
+    border-radius: 8px;
+    height: 500px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mapImage {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    max-width: none;
+    max-height: none;
+
+    &.bg {
+      object-fit: cover;
+      top: -10px;
+      left: -10px;
+      height: calc(100% + 20px);
+      width: calc(100% + 20px);
+      filter: blur(10px);
+    }
+
+    &.dark {
+      display: none;
+      @media screen and (prefers-color-scheme: dark) {
+        display: block;
+      }
+    }
+
+    &.light {
+      display: block;
+      @media screen and (prefers-color-scheme: dark) {
+        display: none;
+      }
+    }
+  }
+</style>
