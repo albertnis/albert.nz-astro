@@ -1,6 +1,4 @@
 ---
-import { MAPBOX_STYLE_ID_DARK, MAPBOX_STYLE_ID_LIGHT } from "../consts";
-
 interface Props {
   id: string;
 }
@@ -14,6 +12,7 @@ const { id } = Astro.props;
   import * as mapboxgl from "mapbox-gl/esm";
   import "mapbox-gl/dist/mapbox-gl.css";
   import { MAPBOX_STYLE_ID_DARK, MAPBOX_STYLE_ID_LIGHT } from "../consts";
+  import { padBounds } from "../plugins/map";
 
   const el = document.getElementById("4h7f4rj");
   if (el == null) {
@@ -35,7 +34,12 @@ const { id } = Astro.props;
   const map = new mapboxgl.Map({
     container: el,
     style: `mapbox://styles/${mapStyle}`,
-    bounds: geoRoute.pathData.highRes.bbox,
+    bounds: padBounds(geoRoute.pathData.highRes.bbox) as [
+      number,
+      number,
+      number,
+      number,
+    ],
     accessToken: import.meta.env.PUBLIC_MAPBOX_ACCESS_TOKEN,
   });
 

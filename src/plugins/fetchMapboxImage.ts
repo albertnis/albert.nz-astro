@@ -6,6 +6,7 @@ import fs from "node:fs/promises";
 import { workspaceRoot } from "../../astro.config.mjs";
 import type { Feature } from "geojson";
 import { MAPBOX_STYLE_ID_DARK, MAPBOX_STYLE_ID_LIGHT } from "../consts";
+import { padBounds } from "./map";
 
 const CACHE_DIR = path.resolve(workspaceRoot, "src/.cache/mapbox");
 
@@ -45,7 +46,8 @@ export async function fetchMapboxImageForScheme(
 
   const width = 550;
   const height = 550;
-  const url = `https://api.mapbox.com/styles/v1/${styleId}/static/geojson(${encodeURIComponent(JSON.stringify(geoJson))})/[${geoRoute.pathData.lowRes.bbox.join(",")}]/${width}x${height}@2x.webp?access_token=${import.meta.env.PUBLIC_MAPBOX_ACCESS_TOKEN}`;
+  const bbox = padBounds(geoRoute.pathData.lowRes.bbox);
+  const url = `https://api.mapbox.com/styles/v1/${styleId}/static/geojson(${encodeURIComponent(JSON.stringify(geoJson))})/[${bbox.join(",")}]/${width}x${height}@2x.webp?access_token=${import.meta.env.PUBLIC_MAPBOX_ACCESS_TOKEN}`;
 
   const hash = crypto
     .createHash("sha256")
