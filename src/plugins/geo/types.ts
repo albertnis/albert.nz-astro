@@ -10,15 +10,9 @@ export interface GeoRoute {
     /**
      * Highest res GeoJSON, for use on post page map.
      *
-     * Downsampled from original by factor of 4
+     * Downsampled from original by factor of 8
      */
     highRes: LineString;
-    /**
-     * Medium res GeoJSON, for use on aggregate map.
-     *
-     * Downsampled from original by factor of 8.
-     */
-    midRes: LineString;
     /**
      * Low res GeoJSON, for use in preview or map image URL.
      *

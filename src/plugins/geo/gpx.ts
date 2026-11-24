@@ -41,7 +41,6 @@ function gpxToOutput(gpxData: Buffer): GeoRoute {
   let lastPointForDistance: [number, number] | null = null;
   let currentBaselineForElevationGain: number | null = null;
   const highRes: [number, number][] = [];
-  const midRes: [number, number][] = [];
   const lowRes: [number, number][] = [];
   const elevations: number[] = [];
   const cumulativeDistances: number[] = [0];
@@ -54,8 +53,7 @@ function gpxToOutput(gpxData: Buffer): GeoRoute {
 
   const points = trksegEl.getElementsByTagName("trkpt");
   const pointCount = points.length;
-  const highRate = 4;
-  const midRate = 8;
+  const highRate = 8;
   const lowRate = Math.ceil(pointCount / 200);
   /** Sampling rate for elevation array */
   const eleRate = Math.ceil(pointCount / 1000);
@@ -105,9 +103,6 @@ function gpxToOutput(gpxData: Buffer): GeoRoute {
           bbox[3] = lat;
         }
       }
-    }
-    if (i % midRate === 0) {
-      midRes.push([lon, lat]);
     }
     if (i % lowRate === 0) {
       lowRes.push([lon, lat]);
@@ -200,11 +195,6 @@ function gpxToOutput(gpxData: Buffer): GeoRoute {
       highRes: {
         type: "LineString",
         coordinates: highRes,
-        bbox,
-      },
-      midRes: {
-        type: "LineString",
-        coordinates: midRes,
         bbox,
       },
       lowRes: {
