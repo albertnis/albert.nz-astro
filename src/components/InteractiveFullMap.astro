@@ -1,0 +1,131 @@
+---
+import { getCollection } from "astro:content";
+
+const posts = await getCollection("blog");
+---
+
+<div id="4h7f4rj" class="interactiveMap"></div>
+{
+  posts.map((post) => (
+    <div id={`popover-${post.id}`} class="postPopover" popover>
+      <a href={`/blog/${post.id}`}>{post.data.title}</a>
+    </div>
+  ))
+}
+
+<script>
+  import * as mapboxgl from "mapbox-gl/esm";
+  import "mapbox-gl/dist/mapbox-gl.css";
+  import {
+    MAP_PRESET_BBOXES,
+    MAPBOX_STYLE_ID_DARK,
+    MAPBOX_STYLE_ID_LIGHT,
+  } from "../consts";
+  import type { LowResRoute } from "../pages/data/lowResRoutes.json";
+  import { padBounds } from "../plugins/map";
+
+  const el = document.getElementById("4h7f4rj");
+  if (el == null) {
+    throw new Error("Interactive map element missing");
+  }
+
+  const response = await fetch(`/data/lowResRoutes.json`);
+  const lowResRoutes = (await response.json()) as LowResRoute[];
+
+  const mapStyle = window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? MAPBOX_STYLE_ID_DARK
+    : MAPBOX_STYLE_ID_LIGHT;
+
+  const map = new mapboxgl.Map({
+    container: el,
+    style: `mapbox://styles/${mapStyle}`,
+    bounds: MAP_PRESET_BBOXES.nz,
+    accessToken: import.meta.env.PUBLIC_MAPBOX_ACCESS_TOKEN,
+  });
+
+  function reloadRouteData() {
+    for (const route of lowResRoutes) {
+      const sourceId = `route-source-${route.id}`;
+      if (!map.getSource(sourceId)) {
+        map.addSource(sourceId, {
+          type: "geojson",
+          data: route.path,
+        });
+      }
+
+      const layerId = `route-layer-${route.id}`;
+      if (!map.getLayer(layerId)) {
+        map.addLayer({
+          id: layerId,
+          type: "line",
+          source: sourceId,
+          layout: {
+            "line-join": "round",
+            "line-cap": "round",
+          },
+          paint: {
+            "line-color": "#0ea5e9",
+            "line-width": 4,
+          },
+        });
+
+        map.on("click", layerId, () => {
+          const popover = document.getElementById(`popover-${route.id}`);
+          popover?.showPopover();
+          if (route.path.bbox?.length === 4) {
+            map.fitBounds(padBounds(route.path.bbox));
+          }
+        });
+        map.on("mouseenter", layerId, () => {
+          map.getCanvas().style.cursor = "pointer";
+        });
+        map.on("mouseleave", layerId, () => {
+          map.getCanvas().style.cursor = "";
+        });
+      }
+    }
+  }
+
+  map.on("idle", () => {
+    el.classList.add("loaded");
+  });
+
+  map.on("style.load", () => {
+    reloadRouteData();
+  });
+
+  window
+    .matchMedia("(prefers-color-scheme: dark)")
+    .addEventListener("change", (e) => {
+      const newStyleId = e.matches
+        ? MAPBOX_STYLE_ID_DARK
+        : MAPBOX_STYLE_ID_LIGHT;
+      if (map.loaded()) {
+        map.setStyle(`mapbox://styles/${newStyleId}`);
+      }
+    });
+</script>
+
+<style>
+  .interactiveMap {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    opacity: 0.7;
+    transition: opacity 0.2s ease-in-out;
+
+    &.loaded {
+      opacity: 1;
+    }
+  }
+
+  .postPopover {
+    padding: 10px;
+    background: rgba(0 0 0 / 20%);
+    backdrop-filter: blur(10px) brightness(0.5) saturate(1.5);
+
+    a {
+      color: white;
+    }
+  }
+</style>
