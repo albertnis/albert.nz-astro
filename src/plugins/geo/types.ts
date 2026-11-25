@@ -12,7 +12,7 @@ export interface GeoRoute {
      *
      * Downsampled from original by factor of 8
      */
-    highRes: LineString;
+    highRes: Required<LineString>;
     /**
      * Low res GeoJSON, for use in preview or map image URL.
      *

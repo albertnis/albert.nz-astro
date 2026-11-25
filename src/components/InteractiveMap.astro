@@ -36,12 +36,7 @@ const { id } = Astro.props;
   const map = new mapboxgl.Map({
     container: el,
     style: `mapbox://styles/${mapStyle}`,
-    bounds: padBounds(geoRoute.pathData.highRes.bbox) as [
-      number,
-      number,
-      number,
-      number,
-    ],
+    bounds: padBounds(geoRoute.pathData.highRes.bbox),
     accessToken: import.meta.env.PUBLIC_MAPBOX_ACCESS_TOKEN,
   });
 
