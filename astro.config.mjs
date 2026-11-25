@@ -12,7 +12,7 @@ export const workspaceRoot = dirname(fileURLToPath(new URL(import.meta.url)));
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://example.com",
+  site: "https://albert.nz",
   integrations: [mdx(), sitemap()],
   fonts: [
     {

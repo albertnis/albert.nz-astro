@@ -17,10 +17,12 @@
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.4",
     "@types/geojson": "^7946.0.16",
+    "@types/sanitize-html": "^2.16.2",
     "@xmldom/xmldom": "^0.9.12",
     "astro": "^7.4.2",
     "katex": "^0.19.1",
     "mapbox-gl": "^3.35.0",
+    "sanitize-html": "^2.18.2",
     "satteri": "^0.11.7",
     "sharp": "^0.35.0"
   }
