@@ -45,20 +45,58 @@ const posts = await getCollection("blog");
 
   function reloadRouteData() {
     for (const route of lowResRoutes) {
-      const sourceId = `route-source-${route.id}`;
-      if (!map.getSource(sourceId)) {
-        map.addSource(sourceId, {
+      const sourceIdPath = `route-source-${route.id}-path`;
+      if (!map.getSource(sourceIdPath)) {
+        map.addSource(sourceIdPath, {
           type: "geojson",
-          data: route.path,
+          data: {
+            type: "FeatureCollection",
+            features: [
+              {
+                type: "Feature",
+                properties: { name: "path" },
+                geometry: route.path,
+              },
+            ],
+          },
         });
       }
 
-      const layerId = `route-layer-${route.id}`;
-      if (!map.getLayer(layerId)) {
+      const sourceIdEndpoints = `route-source-${route.id}-endpoints`;
+      if (!map.getSource(sourceIdEndpoints)) {
+        map.addSource(sourceIdEndpoints, {
+          type: "geojson",
+          data: {
+            type: "FeatureCollection",
+            features: [
+              {
+                type: "Feature",
+                properties: { name: "endPoint" },
+                geometry: {
+                  type: "Point",
+                  coordinates:
+                    route.path.coordinates[route.path.coordinates.length - 1],
+                },
+              },
+              {
+                type: "Feature",
+                properties: { name: "startPoint" },
+                geometry: {
+                  type: "Point",
+                  coordinates: route.path.coordinates[0],
+                },
+              },
+            ],
+          },
+        });
+      }
+
+      const layerIdPath = `route-layer-${route.id}-path`;
+      if (!map.getLayer(layerIdPath)) {
         map.addLayer({
-          id: layerId,
+          id: layerIdPath,
           type: "line",
-          source: sourceId,
+          source: sourceIdPath,
           layout: {
             "line-join": "round",
             "line-cap": "round",
@@ -69,17 +107,46 @@ const posts = await getCollection("blog");
           },
         });
 
-        map.on("click", layerId, () => {
+        const layerIdEndpoints = `route-layer-${route.id}-endpoints`;
+        if (!map.getLayer(layerIdEndpoints)) {
+          map.addLayer({
+            id: layerIdEndpoints,
+            type: "circle",
+            source: sourceIdEndpoints,
+            paint: {
+              "circle-radius": ["match", ["get", "name"], "startPoint", 5, 7],
+              "circle-color": [
+                "match",
+                ["get", "name"],
+                "startPoint",
+                "#16a34a", // Green start
+                "endPoint",
+                "#dc2626", // Red end
+                "#000000",
+              ],
+              "circle-stroke-width": [
+                "match",
+                ["get", "name"],
+                "startPoint",
+                1,
+                2,
+              ],
+              "circle-stroke-color": "#ffffff",
+            },
+          });
+        }
+
+        map.on("click", [layerIdEndpoints, layerIdPath], () => {
           const popover = document.getElementById(`popover-${route.id}`);
           popover?.showPopover();
           if (route.path.bbox?.length === 4) {
             map.fitBounds(padBounds(route.path.bbox));
           }
         });
-        map.on("mouseenter", layerId, () => {
+        map.on("mouseenter", [layerIdEndpoints, layerIdPath], () => {
           map.getCanvas().style.cursor = "pointer";
         });
-        map.on("mouseleave", layerId, () => {
+        map.on("mouseleave", [layerIdEndpoints, layerIdPath], () => {
           map.getCanvas().style.cursor = "";
         });
       }

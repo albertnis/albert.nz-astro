@@ -13,6 +13,8 @@ const { id } = Astro.props;
   import "mapbox-gl/dist/mapbox-gl.css";
   import { MAPBOX_STYLE_ID_DARK, MAPBOX_STYLE_ID_LIGHT } from "../consts";
   import { padBounds } from "../plugins/map";
+  import type { GeoRoute } from "../plugins/geo/types";
+  import type { Feature } from "geojson";
 
   const el = document.getElementById("4h7f4rj");
   if (el == null) {
@@ -25,7 +27,7 @@ const { id } = Astro.props;
   }
 
   const response = await fetch(`/data/routes/${id}.json`);
-  const geoRoute = await response.json();
+  const geoRoute = (await response.json()) as GeoRoute;
 
   const mapStyle = window.matchMedia("(prefers-color-scheme: dark)").matches
     ? MAPBOX_STYLE_ID_DARK
@@ -44,18 +46,59 @@ const { id } = Astro.props;
   });
 
   function reloadRouteData() {
-    if (!map.getSource("route")) {
-      map.addSource("route", {
+    const sourceIdPath = `route-source`;
+    if (!map.getSource(sourceIdPath)) {
+      map.addSource(sourceIdPath, {
         type: "geojson",
         data: geoRoute.pathData.highRes,
       });
     }
 
-    if (!map.getLayer("route_layer")) {
+    const sourceIdEndpoints = `route-source-endpoints`;
+    if (!map.getSource(sourceIdEndpoints)) {
+      map.addSource(sourceIdEndpoints, {
+        type: "geojson",
+        data: {
+          type: "FeatureCollection",
+          features: [
+            {
+              type: "Feature",
+              properties: { name: "endPoint" },
+              geometry: {
+                type: "Point",
+                coordinates:
+                  geoRoute.pathData.highRes.coordinates[
+                    geoRoute.pathData.highRes.coordinates.length - 1
+                  ],
+              },
+            },
+            ...geoRoute.metadata.breakIndices.map((bi): Feature => ({
+              type: "Feature",
+              properties: { name: "breakPoint" },
+              geometry: {
+                type: "Point",
+                coordinates: geoRoute.pathData.highRes.coordinates[bi],
+              },
+            })),
+            {
+              type: "Feature",
+              properties: { name: "startPoint" },
+              geometry: {
+                type: "Point",
+                coordinates: geoRoute.pathData.highRes.coordinates[0],
+              },
+            },
+          ],
+        },
+      });
+    }
+
+    const layerIdPath = `route-layer`;
+    if (!map.getLayer(layerIdPath)) {
       map.addLayer({
-        id: "route_layer",
+        id: layerIdPath,
         type: "line",
-        source: "route",
+        source: sourceIdPath,
         layout: {
           "line-join": "round",
           "line-cap": "round",
@@ -63,6 +106,31 @@ const { id } = Astro.props;
         paint: {
           "line-color": "#0ea5e9",
           "line-width": 4,
+        },
+      });
+    }
+
+    const layerIdEndpoints = `route-layer-endpoints`;
+    if (!map.getLayer(layerIdEndpoints)) {
+      map.addLayer({
+        id: layerIdEndpoints,
+        type: "circle",
+        source: sourceIdEndpoints,
+        paint: {
+          "circle-radius": ["match", ["get", "name"], "startPoint", 5, 7],
+          "circle-color": [
+            "match",
+            ["get", "name"],
+            "startPoint",
+            "#16a34a", // Green start
+            "endPoint",
+            "#dc2626", // Red end
+            "breakPoint",
+            "#fec700", // Yellow break
+            "#000000",
+          ],
+          "circle-stroke-width": ["match", ["get", "name"], "startPoint", 1, 2],
+          "circle-stroke-color": "#ffffff",
         },
       });
     }
