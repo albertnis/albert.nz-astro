@@ -17,8 +17,11 @@ const { title, description, date, updatedDate, heroImage, id } = Astro.props;
 
 async function getGeoRoute() {
   const response = await fetch(new URL(`/data/routes/${id}.json`, Astro.url));
-  const geoRoute = (await response.json()) as GeoRoute;
+  if (response.status === 404) {
+    return;
+  }
 
+  const geoRoute = (await response.json()) as GeoRoute;
   return geoRoute;
 }
 
@@ -73,7 +76,7 @@ const geoRoute = await getGeoRoute();
     <Header />
     <main>
       <article>
-        <BlogMap geoRoute={geoRoute} id={id} />
+        {geoRoute && <BlogMap geoRoute={geoRoute} id={id} />}
         <div class="hero-image">
           {heroImage && <Image src={heroImage} alt="" />}
         </div>
@@ -81,13 +84,11 @@ const geoRoute = await getGeoRoute();
           <div class="title">
             <div class="date">
               <FormattedDate date={date} />
-              {
-                updatedDate && (
-                  <div class="last-updated-on">
-                    Last updated on <FormattedDate date={updatedDate} />
-                  </div>
-                )
-              }
+              {updatedDate && (
+                <div class="last-updated-on">
+                  Last updated on <FormattedDate date={updatedDate} />
+                </div>
+              )}
             </div>
             <h1>{title}</h1>
             <hr />
