@@ -1,5 +1,15 @@
 ---
+import BaseHead from "../components/BaseHead.astro";
+import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 import InteractiveFullMap from "../components/InteractiveFullMap.astro";
 ---
 
-<InteractiveFullMap />
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+  </head>
+  <body>
+    <InteractiveFullMap />
+  </body>
+</html>

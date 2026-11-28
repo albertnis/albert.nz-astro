@@ -1,0 +1,29 @@
+---
+interface Props {
+  durationMilliseconds: number;
+}
+
+const dur = Temporal.Duration.from({
+  milliseconds: Astro.props.durationMilliseconds,
+}).round({
+  smallestUnit: "minutes",
+  largestUnit: "days",
+});
+---
+
+<time datetime={dur.toString()}>
+  {dur.days > 0 && (
+    <>
+      {dur.days}
+      <span class="unit">d</span>
+    </>
+  )}
+  {(dur.hours > 0 || dur.days > 0) && (
+    <>
+      {dur.hours}
+      <span class="unit">h</span>
+    </>
+  )}
+  {dur.minutes}
+  <span class="unit">m</span>
+</time>

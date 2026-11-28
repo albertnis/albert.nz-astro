@@ -1,0 +1,25 @@
+---
+import type { GeoMetadata } from "../plugins/geo/types";
+import Duration from "./Duration.astro";
+
+interface Props {
+  metadata: GeoMetadata;
+}
+
+const {
+  metadata: { distanceMetres, duration, elevationGainMetres },
+} = Astro.props;
+---
+
+<div>
+  {Intl.NumberFormat("en-US", {
+    maximumFractionDigits: 1,
+    minimumFractionDigits: 1,
+  }).format(distanceMetres / 1000)}
+  <span class="unit">km</span>•
+  {Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(
+    elevationGainMetres,
+  )}
+  <span class="unit">m</span>•
+  {duration && <Duration durationMilliseconds={duration} />}
+</div>

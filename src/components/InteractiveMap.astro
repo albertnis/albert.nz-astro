@@ -15,6 +15,7 @@ const { id } = Astro.props;
   import { padBounds } from "../plugins/map";
   import type { GeoRoute } from "../plugins/geo/types";
   import type { Feature } from "geojson";
+  import type { CollectionEntry } from "astro:content";
 
   const el = document.getElementById("4h7f4rj");
   if (el == null) {
@@ -27,7 +28,7 @@ const { id } = Astro.props;
   }
 
   const response = await fetch(`/data/routes/${id}.json`);
-  const geoRoute = (await response.json()) as GeoRoute;
+  const geoRoute = (await response.json()) as CollectionEntry<"geoRoutes">;
 
   const mapStyle = window.matchMedia("(prefers-color-scheme: dark)").matches
     ? MAPBOX_STYLE_ID_DARK
@@ -36,7 +37,7 @@ const { id } = Astro.props;
   const map = new mapboxgl.Map({
     container: el,
     style: `mapbox://styles/${mapStyle}`,
-    bounds: padBounds(geoRoute.pathData.highRes.bbox),
+    bounds: padBounds(geoRoute.data.pathData.highRes.bbox),
     accessToken: import.meta.env.PUBLIC_MAPBOX_ACCESS_TOKEN,
   });
 
@@ -45,7 +46,7 @@ const { id } = Astro.props;
     if (!map.getSource(sourceIdPath)) {
       map.addSource(sourceIdPath, {
         type: "geojson",
-        data: geoRoute.pathData.highRes,
+        data: geoRoute.data.pathData.highRes,
       });
     }
 
@@ -62,17 +63,17 @@ const { id } = Astro.props;
               geometry: {
                 type: "Point",
                 coordinates:
-                  geoRoute.pathData.highRes.coordinates[
-                    geoRoute.pathData.highRes.coordinates.length - 1
+                  geoRoute.data.pathData.highRes.coordinates[
+                    geoRoute.data.pathData.highRes.coordinates.length - 1
                   ],
               },
             },
-            ...geoRoute.metadata.breakIndices.map((bi): Feature => ({
+            ...geoRoute.data.metadata.breakIndices.map((bi): Feature => ({
               type: "Feature",
               properties: { name: "breakPoint" },
               geometry: {
                 type: "Point",
-                coordinates: geoRoute.pathData.highRes.coordinates[bi],
+                coordinates: geoRoute.data.pathData.highRes.coordinates[bi],
               },
             })),
             {
@@ -80,7 +81,7 @@ const { id } = Astro.props;
               properties: { name: "startPoint" },
               geometry: {
                 type: "Point",
-                coordinates: geoRoute.pathData.highRes.coordinates[0],
+                coordinates: geoRoute.data.pathData.highRes.coordinates[0],
               },
             },
           ],

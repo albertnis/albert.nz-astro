@@ -1,17 +1,21 @@
 ---
 import { getCollection } from "astro:content";
+import GeoRoutePreviewMetadata from "./GeoRoutePreviewMetadata.astro";
 
-const posts = await getCollection("blog");
+const routes = await getCollection("geoRoutes");
 ---
 
 <div id="4h7f4rj" class="interactiveMap"></div>
-{
-  posts.map((post) => (
-    <div id={`popover-${post.id}`} class="postPopover" popover>
-      <a href={`/blog/${post.id}`}>{post.data.title}</a>
-    </div>
-  ))
-}
+{routes.map((route) => (
+  <div id={`popover-${route.id}`} class="postPopover" popover>
+    {route.data.blog ? (
+      <a href={`/${route.data.blog}`}>{route.data.name}</a>
+    ) : (
+      <div>{route.data.name}</div>
+    )}
+    <GeoRoutePreviewMetadata metadata={route.data.metadata} />
+  </div>
+))}
 
 <script>
   import * as mapboxgl from "mapbox-gl/esm";
@@ -21,8 +25,8 @@ const posts = await getCollection("blog");
     MAPBOX_STYLE_ID_DARK,
     MAPBOX_STYLE_ID_LIGHT,
   } from "../consts";
-  import type { LowResRoute } from "../pages/data/lowResRoutes.json";
   import { padBounds } from "../plugins/map";
+  import type { LowResRoute } from "../pages/data/lowResRoutes.json";
 
   const el = document.getElementById("4h7f4rj");
   if (el == null) {
@@ -55,7 +59,7 @@ const posts = await getCollection("blog");
               {
                 type: "Feature",
                 properties: { name: "path" },
-                geometry: route.path,
+                geometry: route.data.pathData.lowRes,
               },
             ],
           },
@@ -75,7 +79,9 @@ const posts = await getCollection("blog");
                 geometry: {
                   type: "Point",
                   coordinates:
-                    route.path.coordinates[route.path.coordinates.length - 1],
+                    route.data.pathData.lowRes.coordinates[
+                      route.data.pathData.lowRes.coordinates.length - 1
+                    ],
                 },
               },
               {
@@ -83,7 +89,7 @@ const posts = await getCollection("blog");
                 properties: { name: "startPoint" },
                 geometry: {
                   type: "Point",
-                  coordinates: route.path.coordinates[0],
+                  coordinates: route.data.pathData.lowRes.coordinates[0],
                 },
               },
             ],
@@ -139,8 +145,8 @@ const posts = await getCollection("blog");
         map.on("click", [layerIdEndpoints, layerIdPath], () => {
           const popover = document.getElementById(`popover-${route.id}`);
           popover?.showPopover();
-          if (route.path.bbox?.length === 4) {
-            map.fitBounds(padBounds(route.path.bbox));
+          if (route.data.pathData.lowRes.bbox?.length === 4) {
+            map.fitBounds(padBounds(route.data.pathData.lowRes.bbox));
           }
         });
         map.on("mouseenter", [layerIdEndpoints, layerIdPath], () => {
@@ -188,11 +194,12 @@ const posts = await getCollection("blog");
 
   .postPopover {
     padding: 10px;
+    color: white;
     background: rgba(0 0 0 / 20%);
     backdrop-filter: blur(10px) brightness(0.5) saturate(1.5);
 
     a {
-      color: white;
+      color: inherit;
     }
   }
 </style>

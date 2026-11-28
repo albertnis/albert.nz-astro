@@ -1,43 +1,43 @@
+import { z } from "astro/virtual-modules/live-config.js";
 import type { LineString } from "geojson";
 
-export interface GeoOptions {
-  samplingRate: number;
-}
+const BoundingBox = z.tuple([z.number(), z.number(), z.number(), z.number()]);
 
-export interface GeoRoute {
-  elevationData: GeoElevationData;
-  pathData: {
+const LineString = z.object({
+  type: z.literal("LineString"),
+  bbox: BoundingBox,
+  coordinates: z.array(z.array(z.number())),
+});
+
+const GeoMetadata = z.object({
+  breakIndices: z.array(z.number()),
+  /** In milliseconds */
+  duration: z.number().nullable(),
+  startTime: z.coerce.date().nullable(),
+  distanceMetres: z.number(),
+  elevationGainMetres: z.number(),
+});
+export type GeoMetadata = z.infer<typeof GeoMetadata>;
+
+export const GeoRoute = z.object({
+  pathData: z.object({
     /**
      * Highest res GeoJSON, for use on post page map.
      *
      * Downsampled from original by factor of 8
      */
-    highRes: Required<LineString>;
+    highRes: LineString,
     /**
      * Low res GeoJSON, for use in preview or map image URL.
      *
      * Target 200 points so that it fits in 8,192 URL character limit.
      */
-    lowRes: Required<LineString>;
-  };
-  metadata: GeoMetadata;
-}
-
-export interface GeoElevationData {
-  elevationGainMetres: number;
+    lowRes: LineString,
+  }),
   /**
    * Target 1600 points
    */
-  elevations: number[];
-}
-
-export interface GeoMetadata {
-  /**
-   * Indexes in high res data which correspond to breaks
-   */
-  breakIndices: number[];
-  /** In milliseconds */
-  duration: number | null;
-  startTime: Date | null;
-  distanceMetres: number;
-}
+  elevations: z.array(z.number()),
+  metadata: GeoMetadata,
+});
+export type GeoRoute = z.infer<typeof GeoRoute>;

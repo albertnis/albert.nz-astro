@@ -181,15 +181,13 @@ function gpxToOutput(gpxData: Buffer): GeoRoute {
   const duration = endTime.getTime() - startTime.getTime();
 
   return {
-    elevationData: {
-      elevations,
-      elevationGainMetres,
-    },
+    elevations,
     metadata: {
       breakIndices,
       distanceMetres,
       duration,
       startTime,
+      elevationGainMetres,
     },
     pathData: {
       highRes: {

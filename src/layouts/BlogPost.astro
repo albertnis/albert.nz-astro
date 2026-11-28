@@ -16,12 +16,15 @@ type Props = CollectionEntry<"blog">["data"] & {
 const { title, description, date, updatedDate, heroImage, id } = Astro.props;
 
 async function getGeoRoute() {
-  const response = await fetch(new URL(`/data/routes/${id}.json`, Astro.url));
+  const response = await fetch(
+    new URL(`/data/posts/${id}/geoRoutes.json`, Astro.url),
+  );
   if (response.status === 404) {
     return;
   }
 
-  const geoRoute = (await response.json()) as GeoRoute;
+  const geoRoutes = (await response.json()) as CollectionEntry<"geoRoutes">[];
+  const geoRoute = geoRoutes.at(0);
   return geoRoute;
 }
 
@@ -76,7 +79,7 @@ const geoRoute = await getGeoRoute();
     <Header />
     <main>
       <article>
-        {geoRoute && <BlogMap geoRoute={geoRoute} id={id} />}
+        {geoRoute && <BlogMap geoRoute={geoRoute.data} id={geoRoute.id} />}
         <div class="hero-image">
           {heroImage && <Image src={heroImage} alt="" />}
         </div>
