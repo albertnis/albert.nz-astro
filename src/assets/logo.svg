@@ -1,0 +1,15 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="40"
+  height="30"
+  viewBox="0 0 32 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="4"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="brand icon"
+  aria-hidden="true"
+>
+  <path d="M12 21L3 21L12 4L21 21M18 4L27 21" />
+</svg>

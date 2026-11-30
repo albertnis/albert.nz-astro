@@ -16,10 +16,12 @@ const {
     maximumFractionDigits: 1,
     minimumFractionDigits: 1,
   }).format(distanceMetres / 1000)}
-  <span class="unit">km</span>•
+  <span class="unit">km</span>
+  {" • "}
   {Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(
     elevationGainMetres,
   )}
-  <span class="unit">m</span>•
+  <span class="unit">m</span>
+  {" • "}
   {duration && <Duration durationMilliseconds={duration} />}
 </div>

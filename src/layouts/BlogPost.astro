@@ -15,9 +15,9 @@ type Props = CollectionEntry<"blog">["data"] & {
 
 const { title, description, date, updatedDate, heroImage, id } = Astro.props;
 
-async function getGeoRoute() {
+async function getGeoRoute(postId: string) {
   const response = await fetch(
-    new URL(`/data/posts/${id}/geoRoutes.json`, Astro.url),
+    new URL(`/data/posts/${postId}/geoRoutes.json`, Astro.url),
   );
   if (response.status === 404) {
     return;
@@ -28,7 +28,7 @@ async function getGeoRoute() {
   return geoRoute;
 }
 
-const geoRoute = await getGeoRoute();
+const geoRoute = await getGeoRoute(id);
 ---
 
 <html lang="en">

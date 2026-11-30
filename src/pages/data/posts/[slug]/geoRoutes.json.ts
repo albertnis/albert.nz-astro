@@ -19,10 +19,8 @@ export const GET: APIRoute<CollectionEntry<"blog">> = async ({
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
-  return posts
-    .filter((post) => post.data.routes != null)
-    .map((post) => ({
-      params: { slug: post.id },
-      props: post,
-    }));
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: post,
+  }));
 }

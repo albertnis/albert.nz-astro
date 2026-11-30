@@ -1,0 +1,78 @@
+---
+import type { CollectionEntry } from "astro:content";
+import GeoRoutePreviewMetadata from "./GeoRoutePreviewMetadata.astro";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+}
+
+const { post } = Astro.props;
+
+async function getGeoRoute(postId: string) {
+  const response = await fetch(
+    new URL(`/data/posts/${postId}/geoRoutes.json`, Astro.url),
+  );
+  if (response.status === 404) {
+    return;
+  }
+
+  const geoRoutes = (await response.json()) as CollectionEntry<"geoRoutes">[];
+  const geoRoute = geoRoutes.at(0);
+  return geoRoute;
+}
+
+const geoRoute = await getGeoRoute(post.id);
+---
+
+<article>
+  <a href={`/${post.id}`}>
+    <h3>{post.data.title}</h3>
+  </a>
+  <p>{post.data.description}</p>
+  {geoRoute && (
+    <div class="geoRoutePreview">
+      <GeoRoutePreviewMetadata metadata={geoRoute.data.metadata} />
+    </div>
+  )}
+</article>
+
+<style>
+  h3 {
+    font-size: 1.6rem;
+    margin: 0;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  article {
+    margin-bottom: 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+
+  .geoRoutePreview {
+    font-size: 0.875rem;
+    color: white;
+    background: #555;
+    padding: 0 5px;
+    border-radius: 5px;
+  }
+
+  a,
+  a:visited,
+  a:link {
+    text-decoration-color: black;
+    text-decoration-thickness: 1px;
+    transition: text-decoration-thickness 80ms linear;
+  }
+
+  a:active,
+  a:hover,
+  a:focus-visible {
+    text-decoration-thickness: 5px;
+  }
+</style>
