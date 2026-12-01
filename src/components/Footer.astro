@@ -11,15 +11,19 @@ const today = new Date();
   }
 </script>
 <footer>
-  Copyright &copy;{" "}
-  <time id="copyright-time" datetime={today.toISOString()}>
-    {today.getFullYear()}
-  </time>{" "}
-  Albert Nisbet
+  <div>
+    Copyright &copy;{" "}
+    <time id="copyright-time" datetime={today.toISOString()}>
+      {today.getFullYear()}
+    </time>{" "}
+    Albert Nisbet
+  </div>
 </footer>
 
 <style>
   footer {
     margin: 180px 48px 48px 48px;
+    display: flex;
+    flex-direction: column;
   }
 </style>

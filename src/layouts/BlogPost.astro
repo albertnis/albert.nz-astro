@@ -8,6 +8,7 @@ import Header from "../components/Header.astro";
 import { dirname } from "node:path";
 import type { GeoRoute } from "../plugins/geo/types";
 import BlogMap from "../components/BlogMap.astro";
+import { randomHueFromSlug } from "../plugins/hue";
 
 type Props = CollectionEntry<"blog">["data"] & {
   id: string;
@@ -28,10 +29,12 @@ async function getGeoRoute(postId: string) {
   return geoRoute;
 }
 
+const hue = randomHueFromSlug(id);
+
 const geoRoute = await getGeoRoute(id);
 ---
 
-<html lang="en">
+<html lang="en" style=`--hue: ${hue}deg`>
   <head>
     <BaseHead title={title} description={description} />
     <style>
@@ -47,14 +50,13 @@ const geoRoute = await getGeoRoute(id);
         display: block;
         margin: 0 auto;
         border-radius: 12px;
-        box-shadow: var(--box-shadow);
       }
       .prose {
         width: 720px;
         max-width: calc(100% - 2em);
         margin: auto;
         padding: 1em;
-        color: rgb(var(--gray-dark));
+        color: var(--color-text);
       }
       .title {
         margin-bottom: 1em;

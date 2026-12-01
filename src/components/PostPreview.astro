@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import GeoRoutePreviewMetadata from "./GeoRoutePreviewMetadata.astro";
+import { randomHueFromSlug } from "../plugins/hue";
 
 interface Props {
   post: CollectionEntry<"blog">;
@@ -22,10 +23,12 @@ async function getGeoRoute(postId: string) {
 }
 
 const geoRoute = await getGeoRoute(post.id);
+
+const hue = randomHueFromSlug(post.id);
 ---
 
 <article>
-  <a href={`/${post.id}`}>
+  <a href={`/${post.id}`} style=`--hue: ${hue}deg` data-link-hue={hue}>
     <h3>{post.data.title}</h3>
   </a>
   <p>{post.data.description}</p>
@@ -56,23 +59,36 @@ const geoRoute = await getGeoRoute(post.id);
 
   .geoRoutePreview {
     font-size: 0.875rem;
-    color: white;
-    background: #555;
+    color: var(--color-text-highcontrast);
+    background: light-dark(var(--neutral-7), var(--neutral-3));
     padding: 0 5px;
     border-radius: 5px;
+    transition:
+      color 80ms ease-out,
+      background 80ms ease-out;
   }
 
   a,
   a:visited,
   a:link {
-    text-decoration-color: black;
+    --accent-3: oklch(48% 0.22 var(--hue));
+    --accent-7: oklch(81% 0.11 var(--hue));
+    --color-text-accent: light-dark(var(--accent-3), var(--accent-7));
+    color: inherit;
     text-decoration-thickness: 1px;
-    transition: text-decoration-thickness 80ms linear;
+    transition:
+      text-decoration-thickness 80ms linear,
+      color 80ms linear;
+
+    h3 {
+      color: inherit;
+    }
   }
 
   a:active,
   a:hover,
   a:focus-visible {
     text-decoration-thickness: 5px;
+    color: var(--color-text-accent);
   }
 </style>

@@ -10,10 +10,15 @@ import PostPreview from "../components/PostPreview.astro";
 const posts = (await getCollection("blog")).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
+
+const HUE_XERO = 227;
+const HUE_AMAYSIM = 39;
+const HUE_HATCH = 292;
+const HUE_VXT = 8;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-original-hue="305" style="--hue: 305deg">
   <head>
     <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
   </head>
@@ -32,15 +37,60 @@ const posts = (await getCollection("blog")).sort(
           crafting quality software to solve interesting problems.
         </p>
         <p class="infoParagraph">
-          Currently working at <a href="https://vxt.ai">VXT</a>. Previously at{" "}
-          <a href="https://xero.com">Xero</a>,{" "}
-          <a href="https://hatchinvest.nz">Hatch</a> and{" "}
-          <a href="https://amaysim.com.au">amaysim</a>.
+          Currently working at{" "}
+          <a
+            href="https://vxt.ai"
+            style=`--hue: ${HUE_VXT}deg`
+            data-link-hue={HUE_VXT}
+            rel="noopener noreferrer nofollow"
+          >
+            VXT
+          </a>
+          . Previously at{" "}
+          <a
+            href="https://xero.com"
+            style=`--hue: ${HUE_XERO}deg`
+            data-link-hue={HUE_XERO}
+            rel="noopener noreferrer nofollow"
+          >
+            Xero
+          </a>
+          ,{" "}
+          <a
+            href="https://hatchinvest.nz"
+            style=`--hue: ${HUE_HATCH}deg`
+            data-link-hue={HUE_HATCH}
+            rel="noopener noreferrer nofollow"
+          >
+            Hatch
+          </a>{" "}
+          and{" "}
+          <a
+            href="https://amaysim.com.au"
+            style=`--hue: ${HUE_AMAYSIM}deg`
+            data-link-hue={HUE_AMAYSIM}
+            rel="noopener noreferrer nofollow"
+          >
+            amaysim
+          </a>
+          .
         </p>
         <p class="infoParagraph">
           <b>Want to build something together?</b> Get in touch through{" "}
-          <a href="https://linkedin.com/in/albertnis">LinkedIn</a> or find me on{" "}
-          <a href="https://github.com/albertnis">GitHub</a>.
+          <a
+            href="https://linkedin.com/in/albertnis"
+            rel="noopener noreferrer nofollow"
+          >
+            LinkedIn
+          </a>{" "}
+          or find me on{" "}
+          <a
+            href="https://github.com/albertnis"
+            rel="noopener noreferrer nofollow"
+          >
+            GitHub
+          </a>
+          .
         </p>
       </section>
       <section aria-labelledby="postsHeading">
@@ -67,10 +117,22 @@ const posts = (await getCollection("blog")).sort(
 <style>
   .indexLogo {
     margin: 48px;
+    color: var(--color-text-accent);
+    transition: color 80ms linear;
+
+    svg path {
+      transition: d 0.1s cubic-bezier(0.17, 0.67, 0.84, 1.58);
+    }
+
+    svg:hover path {
+      d: path("M12 21L3 21L12 4L21 21M20 4L29 21");
+    }
   }
 
   .homeHeading {
     margin: 180px 48px 0 48px;
+    color: var(--color-text-accent);
+    transition: color 80ms linear;
   }
 
   .infoParagraph {

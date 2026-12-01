@@ -54,3 +54,45 @@ const { title, description, image = FallbackImage } = Astro.props;
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
+
+<script>
+  function onEnter(event: Event) {
+    const t = event.target;
+    if (!(t instanceof Element)) {
+      return;
+    }
+
+    const hue = Number(t.getAttribute("data-link-hue"));
+    if (Number.isNaN(hue)) {
+      return;
+    }
+
+    const html = document.getElementsByTagName("html")[0];
+    if (html == null) {
+      return;
+    }
+
+    html.style.setProperty("--hue", `${hue}deg`);
+  }
+
+  function onLeave() {
+    const html = document.getElementsByTagName("html")[0];
+    if (html == null) {
+      return;
+    }
+
+    const hue = Number(html.getAttribute("data-original-hue"));
+    if (Number.isNaN(hue)) {
+      return;
+    }
+
+    html.style.setProperty("--hue", `${hue}deg`);
+  }
+
+  document.querySelectorAll("a[data-link-hue]").forEach((el) => {
+    el.addEventListener("mouseenter", onEnter);
+    el.addEventListener("focus", onEnter);
+    el.addEventListener("mouseleave", onLeave);
+    el.addEventListener("blur", onLeave);
+  });
+</script>
