@@ -1,15 +1,14 @@
 ---
 import { fetchMapboxImage } from "../plugins/fetchMapboxImage";
-import type { GeoRoute } from "../plugins/geo/types";
 import { Image } from "astro:assets";
 import InteractiveMap from "./InteractiveMap.astro";
+import type { CollectionEntry } from "astro:content";
 
 interface Props {
-  geoRoute: GeoRoute;
-  id: string;
+  geoRoute: CollectionEntry<"geoRoutes">;
 }
 
-const { geoRoute, id } = Astro.props;
+const { geoRoute } = Astro.props;
 
 const images = await fetchMapboxImage(geoRoute);
 ---
@@ -45,7 +44,7 @@ const images = await fetchMapboxImage(geoRoute);
     height={768}
     format="webp"
   />
-  <InteractiveMap id={id} />
+  <InteractiveMap id={geoRoute.id} />
 </div>
 
 <style>

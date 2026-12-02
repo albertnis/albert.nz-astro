@@ -42,6 +42,10 @@ const { id } = Astro.props;
   });
 
   function reloadRouteData() {
+    const lineColor = window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? geoRoute.data.theme.dark
+      : geoRoute.data.theme.light;
+
     const sourceIdPath = `route-source`;
     if (!map.getSource(sourceIdPath)) {
       map.addSource(sourceIdPath, {
@@ -100,7 +104,7 @@ const { id } = Astro.props;
           "line-cap": "round",
         },
         paint: {
-          "line-color": "#0ea5e9",
+          "line-color": lineColor,
           "line-width": 4,
         },
       });

@@ -7,6 +7,7 @@ import { workspaceRoot } from "../../astro.config.mjs";
 import type { Feature } from "geojson";
 import { MAPBOX_STYLE_ID_DARK, MAPBOX_STYLE_ID_LIGHT } from "../consts";
 import { padBounds } from "./map";
+import type { CollectionEntry } from "astro:content";
 
 const CACHE_DIR = path.resolve(workspaceRoot, "src/.cache/mapbox");
 
@@ -16,7 +17,7 @@ interface LightDarkImage {
 }
 
 export async function fetchMapboxImage(
-  geoRoute: GeoRoute,
+  geoRoute: CollectionEntry<"geoRoutes">,
 ): Promise<LightDarkImage> {
   const [light, dark] = await Promise.all([
     fetchMapboxImageForScheme(geoRoute, "light"),
@@ -27,7 +28,7 @@ export async function fetchMapboxImage(
 }
 
 export async function fetchMapboxImageForScheme(
-  geoRoute: GeoRoute,
+  geoRoute: CollectionEntry<"geoRoutes">,
   schema: "light" | "dark",
 ): Promise<ImageMetadata> {
   await fs.mkdir(CACHE_DIR, { recursive: true });
@@ -35,18 +36,21 @@ export async function fetchMapboxImageForScheme(
   const styleId =
     schema === "light" ? MAPBOX_STYLE_ID_LIGHT : MAPBOX_STYLE_ID_DARK;
 
+  const lineColor =
+    schema === "light" ? geoRoute.data.theme.light : geoRoute.data.theme.dark;
+
   const geoJson: Feature = {
     type: "Feature",
     properties: {
       "stroke-width": "4",
-      stroke: "#0ea5e9",
+      stroke: lineColor,
     },
-    geometry: geoRoute.pathData.lowRes,
+    geometry: geoRoute.data.pathData.lowRes,
   };
 
   const width = 550;
   const height = 550;
-  const bbox = padBounds(geoRoute.pathData.lowRes.bbox);
+  const bbox = padBounds(geoRoute.data.pathData.lowRes.bbox);
   const url = `https://api.mapbox.com/styles/v1/${styleId}/static/geojson(${encodeURIComponent(JSON.stringify(geoJson))})/[${bbox.join(",")}]/${width}x${height}@2x.webp?access_token=${import.meta.env.PUBLIC_MAPBOX_ACCESS_TOKEN}`;
 
   const hash = crypto

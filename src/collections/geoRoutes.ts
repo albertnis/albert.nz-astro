@@ -5,6 +5,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { gpxPathToOutput } from "../plugins/geo/gpx";
 import { GeoRoute } from "../plugins/geo/types";
+import { HexTheme, hueToRgbTheme, randomHueFromSlug } from "../plugins/hue";
 
 const blogRouteSchema = z.object({
   title: z.string(),
@@ -51,11 +52,15 @@ const geoRouteLoader = {
       }
       const url = urls[0];
 
+      const hue = randomHueFromSlug(id);
+      const theme = hueToRgbTheme(hue);
+
       const geoRoute = await gpxPathToOutput(url);
       const data = {
         ...geoRoute,
         blog: id,
         name,
+        theme,
       };
       await parseData({
         id,
@@ -72,6 +77,7 @@ const geoRouteLoader = {
   },
   schema: GeoRoute.extend({
     name: z.string(),
+    theme: HexTheme,
     blog: reference("blog").optional(),
   }),
 } satisfies Loader;

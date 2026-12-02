@@ -81,7 +81,7 @@ const geoRoute = await getGeoRoute(id);
     <Header />
     <main>
       <article>
-        {geoRoute && <BlogMap geoRoute={geoRoute.data} id={geoRoute.id} />}
+        {geoRoute && <BlogMap geoRoute={geoRoute} />}
         <div class="hero-image">
           {heroImage && <Image src={heroImage} alt="" />}
         </div>
