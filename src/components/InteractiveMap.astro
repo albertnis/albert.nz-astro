@@ -39,6 +39,7 @@ const { id } = Astro.props;
     style: `mapbox://styles/${mapStyle}`,
     bounds: padBounds(geoRoute.data.pathData.highRes.bbox),
     accessToken: import.meta.env.PUBLIC_MAPBOX_ACCESS_TOKEN,
+    attributionControl: false,
   });
 
   function reloadRouteData() {

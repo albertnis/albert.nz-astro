@@ -38,6 +38,13 @@ export const GeoRoute = z.object({
    * Target 1600 points
    */
   elevations: z.array(z.number()),
+  distances: z.array(z.number()),
   metadata: GeoMetadata,
+  samplingRates: z.object({
+    highRes: z.number(),
+    lowRes: z.number(),
+    elevations: z.number(),
+    distance: z.number(),
+  }),
 });
 export type GeoRoute = z.infer<typeof GeoRoute>;

@@ -1,0 +1,28 @@
+---
+interface Props {
+  cx: string;
+  cy: string;
+  r: number;
+  fill: string;
+  "stroke-width": number;
+  "stroke-color": string;
+}
+
+const { cx, cy } = Astro.props;
+---
+
+<path
+  d=`M ${cx} ${cy} l 0.0001 0`
+  stroke={Astro.props["stroke-color"]}
+  stroke-width={(Astro.props.r + Astro.props["stroke-width"]) * 2}
+  stroke-linecap="round"
+  vector-effect="non-scaling-stroke"
+/>
+
+<path
+  d=`M ${cx} ${cy} l 0.0001 0`
+  stroke={Astro.props.fill}
+  stroke-width={Astro.props.r * 2}
+  stroke-linecap="round"
+  vector-effect="non-scaling-stroke"
+/>

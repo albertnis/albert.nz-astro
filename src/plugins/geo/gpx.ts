@@ -201,6 +201,13 @@ function gpxToOutput(gpxData: Buffer): GeoRoute {
         bbox,
       },
     },
+    distances: cumulativeDistances,
+    samplingRates: {
+      distance: distanceRate,
+      elevations: eleRate,
+      highRes: highRate,
+      lowRes: lowRate,
+    },
   };
 }
 

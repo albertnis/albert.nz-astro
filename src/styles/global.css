@@ -27,6 +27,14 @@
   --color-text-accent: light-dark(var(--accent-3), var(--accent-7));
 
   color-scheme: light dark;
+
+  --spacing-page-gutter: 48px;
+  --spacing-section: 180px;
+
+  @media screen and (max-width: 756px) {
+    --spacing-page-gutter: 16px;
+    --spacing-section: 72px;
+  }
 }
 
 body {
@@ -39,8 +47,8 @@ body {
   overflow-wrap: break-word;
   font-size: 20px;
   line-height: 1.7;
-  background-color: var(--color-page-bg);
   color: var(--color-text);
+  background-color: var(--color-page-bg);
   transition: background-color 500ms ease-out;
 }
 
@@ -145,7 +153,7 @@ blockquote {
 }
 @media (max-width: 720px) {
   body {
-    font-size: 18px;
+    font-size: 16px;
   }
   main {
     padding: 1em;
@@ -176,4 +184,8 @@ blockquote {
 
 .homepageLink:active svg path {
   d: path("M12 21L3 21L12 4L21 21M12 4L21 21");
+}
+
+.mapbox-improve-map {
+  display: none !important;
 }

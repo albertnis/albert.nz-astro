@@ -1,0 +1,143 @@
+---
+import type { CollectionEntry } from "astro:content";
+import NonScalingCircle from "./NonScalingCircle.astro";
+
+interface Props {
+  geoRoute: CollectionEntry<"geoRoutes">;
+}
+
+const { geoRoute } = Astro.props;
+
+let minEle = Infinity;
+let maxEle = -Infinity;
+const data: [number, number][] = [];
+const ratio =
+  geoRoute.data.samplingRates.elevations / geoRoute.data.samplingRates.distance;
+
+for (let i = 0; i < geoRoute.data.elevations.length; i++) {
+  const ele = geoRoute.data.elevations[i];
+  const iDistance = Math.floor(ratio * i);
+  const distance = geoRoute.data.distances[iDistance];
+
+  data.push([distance, ele]);
+
+  if (ele > maxEle) {
+    maxEle = ele;
+  }
+  if (ele < minEle) {
+    minEle = ele;
+  }
+}
+
+const WIDTH = 700;
+const HEIGHT = 200;
+const P = 9;
+
+const graphWidth = WIDTH - P * 2;
+const graphHeight = HEIGHT - P * 2;
+
+const eleRange = maxEle - minEle;
+const coords: [number, number][] = [];
+for (const [distance, ele] of data) {
+  const xProportion = Math.min(
+    distance / geoRoute.data.metadata.distanceMetres,
+    1,
+  );
+  const yProportion = (ele - minEle) / eleRange;
+
+  const x = P + xProportion * graphWidth;
+  const y = P + (1 - yProportion) * graphHeight;
+  coords.push([x, y]);
+}
+
+const linePoints = coords
+  .map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`)
+  .join(" ");
+
+const clipPoints = `${P},${P + graphHeight} ${linePoints} ${P + graphWidth},${P + graphHeight}`;
+
+const breakCoords: [number, number][] = [];
+const breakRatio =
+  geoRoute.data.samplingRates.highRes / geoRoute.data.samplingRates.elevations;
+for (const i of geoRoute.data.metadata.breakIndices) {
+  const coordIndex = Math.floor(breakRatio * i);
+  breakCoords.push(coords[coordIndex]);
+}
+
+console.log(breakCoords);
+---
+
+<svg
+  height={HEIGHT}
+  width="100%"
+  viewBox=`0 0 ${WIDTH} ${HEIGHT}`
+  xmlns="http://www.w3.org/2000/svg"
+  preserveAspectRatio="none"
+>
+  <defs>
+    <linearGradient id="polyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop
+        offset="0%"
+        style="stop-color: light-dark(var(--accent-4), var(--accent-5))"
+      />
+      <stop
+        offset="95%"
+        style="stop-color: oklch(from light-dark(var(--accent-4), var(--accent-5)) l c h / 0%)"
+      />
+    </linearGradient>
+  </defs>
+
+  <polygon
+    class="clipLine"
+    points={clipPoints}
+    fill="url(#polyGrad)"
+    vector-effect="non-scaling-stroke"
+  />
+  <polyline
+    class="eleLine"
+    points={linePoints}
+    vector-effect="non-scaling-stroke"
+  />
+
+  <NonScalingCircle
+    cx={coords[0][0].toFixed(1)}
+    cy={coords[0][1].toFixed(1)}
+    fill="#16a34a"
+    r={7}
+    stroke-color="white"
+    stroke-width={2}
+  />
+  {breakCoords.map(([x, y]) => (
+    <NonScalingCircle
+      cx={x.toFixed(1)}
+      cy={y.toFixed(1)}
+      fill="#fec700"
+      r={7}
+      stroke-color="white"
+      stroke-width={2}
+    />
+  ))}
+  <NonScalingCircle
+    cx={coords[coords.length - 1][0].toFixed(1)}
+    cy={coords[coords.length - 1][1].toFixed(1)}
+    fill="#dc2626"
+    r={7}
+    stroke-color="white"
+    stroke-width={2}
+  />
+</svg>
+
+<style>
+  .eleLine {
+    fill: none;
+    stroke: var(--color-text-accent);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+
+  .clipLine {
+    opacity: 0.4;
+    stroke-linejoin: round;
+    filter: blur(2px);
+  }
+</style>

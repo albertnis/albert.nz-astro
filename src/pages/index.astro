@@ -116,7 +116,7 @@ const HUE_VXT = 8;
 
 <style>
   .indexLogo {
-    margin: 48px;
+    margin: var(--spacing-page-gutter);
     color: var(--color-text-accent);
     transition: color 80ms linear;
 
@@ -130,22 +130,24 @@ const HUE_VXT = 8;
   }
 
   .homeHeading {
-    margin: 180px 48px 0 48px;
+    margin: var(--spacing-section) var(--spacing-page-gutter) 0
+      var(--spacing-page-gutter);
     color: var(--color-text-accent);
     transition: color 80ms linear;
   }
 
   .infoParagraph {
-    margin: 10px 48px;
+    margin: 10px var(--spacing-page-gutter);
   }
 
   .postsHeading {
-    margin: 180px 48px 0 48px;
+    margin: var(--spacing-section) var(--spacing-page-gutter) 0
+      var(--spacing-page-gutter);
   }
 
   .postList {
     list-style: none;
-    margin: 48px;
+    margin: var(--spacing-page-gutter);
     padding: 0;
   }
 </style>

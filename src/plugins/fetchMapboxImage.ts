@@ -48,8 +48,8 @@ export async function fetchMapboxImageForScheme(
     geometry: geoRoute.data.pathData.lowRes,
   };
 
-  const width = 550;
   const height = 550;
+  const width = height * 1.5;
   const bbox = padBounds(geoRoute.data.pathData.lowRes.bbox);
   const url = `https://api.mapbox.com/styles/v1/${styleId}/static/geojson(${encodeURIComponent(JSON.stringify(geoJson))})/[${bbox.join(",")}]/${width}x${height}@2x.webp?access_token=${import.meta.env.PUBLIC_MAPBOX_ACCESS_TOKEN}`;
 
