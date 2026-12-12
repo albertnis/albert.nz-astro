@@ -25,6 +25,7 @@
   --color-text-highcontrast: light-dark(var(--neutral-0), var(--neutral-9));
   --color-text: light-dark(var(--neutral-2), var(--neutral-7));
   --color-text-accent: light-dark(var(--accent-3), var(--accent-7));
+  --color-text-subtle: light-dark(var(--neutral-3), var(--neutral-6));
 
   color-scheme: light dark;
 
@@ -188,4 +189,16 @@ blockquote {
 
 .mapbox-improve-map {
   display: none !important;
+}
+
+figcaption {
+  color: var(--color-text-subtle);
+}
+
+figcaption:before {
+  content: "↑";
+  font-family: "Inter";
+  font-weight: bold;
+  color: var(--color-text-accent);
+  margin-right: 0.5em;
 }

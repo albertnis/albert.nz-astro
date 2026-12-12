@@ -103,6 +103,7 @@ const geoRoute = await getGeoRoute(id);
     gap: 48px;
     width: 1920px;
     max-width: calc(100% - 96px);
+    position: relative;
 
     .title {
       flex-basis: 700px;
@@ -152,7 +153,8 @@ const geoRoute = await getGeoRoute(id);
   }
   .date {
     margin-bottom: 0.5em;
-    color: rgb(var(--gray));
+    color: var(--color-text-subtle);
+    cursor: default;
   }
   .last-updated-on {
     font-style: italic;

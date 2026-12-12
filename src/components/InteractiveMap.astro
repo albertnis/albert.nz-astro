@@ -14,8 +14,9 @@ const { id } = Astro.props;
   import { MAPBOX_STYLE_ID_DARK, MAPBOX_STYLE_ID_LIGHT } from "../consts";
   import { padBounds } from "../plugins/map";
   import type { GeoRoute } from "../plugins/geo/types";
-  import type { Feature } from "geojson";
+  import type { Feature, FeatureCollection } from "geojson";
   import type { CollectionEntry } from "astro:content";
+  import type { GeoJSONSource } from "mapbox-gl";
 
   const el = document.getElementById("4h7f4rj");
   if (el == null) {
@@ -155,6 +156,70 @@ const { id } = Astro.props;
         map.setStyle(`mapbox://styles/${newStyleId}`);
       }
     });
+
+  const sourceIdHover = `source-hover`;
+  const layerIdHover = `layer-hover`;
+  window.addEventListener("eleMove", (e) => {
+    const color = window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? geoRoute.data.theme.dark
+      : geoRoute.data.theme.light;
+    const pointFraction = (e as CustomEvent).detail.pointFraction as number;
+
+    const geoJson: FeatureCollection = {
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          properties: { name: "hoverPoint" },
+          geometry: {
+            type: "Point",
+            coordinates:
+              geoRoute.data.pathData.highRes.coordinates[
+                Math.floor(
+                  geoRoute.data.pathData.highRes.coordinates.length *
+                    pointFraction,
+                )
+              ],
+          },
+        },
+      ],
+    };
+
+    const source = map.getSource(sourceIdHover) as unknown as
+      GeoJSONSource | undefined;
+    if (source) {
+      // Update existing source
+      source.setData(geoJson);
+    } else {
+      map.addSource(sourceIdHover, {
+        type: "geojson",
+        data: geoJson,
+      });
+    }
+
+    if (!map.getLayer(layerIdHover)) {
+      map.addLayer({
+        id: layerIdHover,
+        type: "circle",
+        source: sourceIdHover,
+        paint: {
+          "circle-radius": ["match", ["get", "name"], "startPoint", 5, 7],
+          "circle-color": color,
+          "circle-stroke-width": ["match", ["get", "name"], "startPoint", 1, 2],
+          "circle-stroke-color": "#ffffff",
+        },
+      });
+    }
+  });
+
+  window.addEventListener("eleLeave", (e) => {
+    if (map.getLayer(layerIdHover)) {
+      map.removeLayer(layerIdHover);
+    }
+    if (map.getSource(sourceIdHover)) {
+      map.removeSource(sourceIdHover);
+    }
+  });
 </script>
 
 <style>

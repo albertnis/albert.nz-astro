@@ -11,13 +11,14 @@ const today = new Date();
   }
 </script>
 <footer>
-  <div>
+  <div class="copyright">
     Copyright &copy;{" "}
     <time id="copyright-time" datetime={today.toISOString()}>
       {today.getFullYear()}
     </time>{" "}
     Albert Nisbet
   </div>
+  <div>Crafted by a human</div>
 </footer>
 
 <style>
@@ -26,5 +27,9 @@ const today = new Date();
       var(--spacing-page-gutter) var(--spacing-page-gutter);
     display: flex;
     flex-direction: column;
+  }
+
+  .copyright {
+    font-weight: 700;
   }
 </style>

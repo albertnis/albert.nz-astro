@@ -1,9 +1,80 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import Duration from "./Duration.astro";
 
 interface Props {
   geoRoute: CollectionEntry<"geoRoutes">;
 }
+
+const {
+  geoRoute: {
+    data: {
+      metadata: { duration, distanceMetres, elevationGainMetres },
+    },
+  },
+} = Astro.props;
 ---
 
-<div>Metadata</div>
+<dl>
+  <div>
+    <dt>Distance</dt>
+    <dd>
+      {Intl.NumberFormat("en-US", {
+        maximumFractionDigits: 1,
+        minimumFractionDigits: 1,
+      }).format(distanceMetres / 1000)}
+      <span class="unit">km</span>
+    </dd>
+  </div>
+  <div>
+    <dt>Vertical gain</dt>
+    <dd>
+      {Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(
+        elevationGainMetres,
+      )}
+      <span class="unit">m</span>
+    </dd>
+  </div>
+  {duration && (
+    <div>
+      <dt>Duration</dt>
+      <dd>
+        <Duration durationMilliseconds={duration} />
+      </dd>
+    </div>
+  )}
+</dl>
+
+<style>
+  dl {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 32px;
+    margin: 0;
+    padding: 0;
+    margin-top: 24px;
+
+    div {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+  }
+
+  dt {
+    color: var(--color-text-subtle);
+    cursor: default;
+    margin: 0;
+    padding: 0;
+  }
+
+  dd {
+    font-size: 1.5em;
+    font-weight: bold;
+    margin: 0;
+    padding: 0;
+  }
+</style>

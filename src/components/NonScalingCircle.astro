@@ -1,18 +1,21 @@
 ---
 interface Props {
+  class?: string;
   cx: string;
   cy: string;
   r: number;
   fill: string;
   "stroke-width": number;
   "stroke-color": string;
+  hidden?: boolean;
 }
 
-const { cx, cy } = Astro.props;
+const { cx, cy, hidden } = Astro.props;
 ---
 
 <path
-  d=`M ${cx} ${cy} l 0.0001 0`
+  d={hidden ? "" : `M ${cx} ${cy} l 0.0001 0`}
+  class={Astro.props.class}
   stroke={Astro.props["stroke-color"]}
   stroke-width={(Astro.props.r + Astro.props["stroke-width"]) * 2}
   stroke-linecap="round"
@@ -20,7 +23,8 @@ const { cx, cy } = Astro.props;
 />
 
 <path
-  d=`M ${cx} ${cy} l 0.0001 0`
+  d={hidden ? "" : `M ${cx} ${cy} l 0.0001 0`}
+  class={Astro.props.class}
   stroke={Astro.props.fill}
   stroke-width={Astro.props.r * 2}
   stroke-linecap="round"

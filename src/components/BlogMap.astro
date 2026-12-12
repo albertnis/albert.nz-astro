@@ -17,7 +17,8 @@ const images = await fetchMapboxImage(geoRoute);
   <Image
     class="dark mapImage bg"
     src={images.dark}
-    alt="Map"
+    alt=""
+    aria-hidden
     height={768}
     format="webp"
     widths={[30]}
@@ -25,14 +26,16 @@ const images = await fetchMapboxImage(geoRoute);
   <Image
     class="dark mapImage"
     src={images.dark}
-    alt="Map"
+    alt=""
+    aria-hidden
     height={768}
     format="webp"
   />
   <Image
     class="light mapImage bg"
     src={images.light}
-    alt="Map"
+    alt=""
+    aria-hidden
     height={768}
     format="webp"
     widths={[30]}
@@ -40,7 +43,8 @@ const images = await fetchMapboxImage(geoRoute);
   <Image
     class="light mapImage"
     src={images.light}
-    alt="Map"
+    alt=""
+    aria-hidden
     height={768}
     format="webp"
   />

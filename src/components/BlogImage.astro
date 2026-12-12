@@ -14,22 +14,40 @@ const props = Astro.props;
 
 <figure class:list={[{ wide: props.wide }]}>
   <Image format="webp" {...props} />
-  {
-    Astro.slots.has("caption") && (
-      <figcaption>
-        <slot name="caption" />
-      </figcaption>
-    )
-  }
-  {
-    !Astro.slots.has("caption") && props.alt && (
-      <figcaption>{props.alt}</figcaption>
-    )
-  }
+  {Astro.slots.has("caption") && (
+    <figcaption>
+      <slot name="caption" />
+    </figcaption>
+  )}
+  {!Astro.slots.has("caption") && props.alt && (
+    <figcaption>{props.alt}</figcaption>
+  )}
 </figure>
-
 <style>
+  figure {
+    margin: 1em 0;
+
+    img {
+      color: oklch(from var(--color-text) l c h / 0%);
+    }
+  }
+
   figure.wide {
-    width: 110%;
+    position: relative;
+    left: -50%;
+    width: 200%;
+
+    @media screen and (max-width: 1550px) {
+      width: 100vw;
+      left: calc(calc(100vw - 100%) / -2);
+
+      figcaption {
+        margin: 0 1em;
+      }
+
+      img {
+        border-radius: 0;
+      }
+    }
   }
 </style>

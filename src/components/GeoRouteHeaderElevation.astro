@@ -63,16 +63,129 @@ for (const i of geoRoute.data.metadata.breakIndices) {
   const coordIndex = Math.floor(breakRatio * i);
   breakCoords.push(coords[coordIndex]);
 }
-
-console.log(breakCoords);
 ---
 
+<script>
+  const el = document.getElementById("elevationGraph")!;
+  const [_, __, w, h] = el.getAttribute("viewBox")!.split(" ").map(Number);
+  const p = Number(el.getAttribute("data-view-padding"));
+  const points = el
+    .querySelector("polyline.eleLine")!
+    .getAttribute("points")!
+    .split(" ")
+    .map((p) => p.split(",").map(Number));
+
+  /** Use binary search to convert from fraction-space to point-space (the points are not evenly distributed) */
+  function pointIndexAtFraction(xFrac: number) {
+    const x = xFrac * points[points.length - 1][0];
+    let iMin = 0;
+    let iMax = points.length;
+    let n = 0;
+    while (Math.abs(iMax - iMin) > 1) {
+      const iTest = Math.floor((iMax + iMin) / 2);
+      const xTest = points[iTest][0];
+
+      if (xTest < x) {
+        iMin = iTest;
+      } else {
+        iMax = iTest;
+      }
+
+      if (n++ > 20) {
+        break;
+      }
+    }
+    return iMin + 1;
+  }
+
+  function handleMove(
+    target: SVGSVGElement,
+    clientPt: { x: number; y: number } | null,
+  ) {
+    if (clientPt == null) {
+      target.dispatchEvent(new Event("eleLeave", { bubbles: true }));
+      return;
+    }
+
+    const { x, y } = clientPt;
+    const pt = new DOMPointReadOnly(x, y).matrixTransform(
+      target.getScreenCTM()?.inverse(),
+    );
+    const svgX = pt.x;
+    const svgY = pt.y;
+
+    const graphPos = {
+      x: (svgX - p) / (w - p * 2),
+      y: (svgY - p) / (h - p * 2),
+    };
+
+    if (graphPos.x < 0 || graphPos.x > 1 || graphPos.y < 0 || graphPos.y > 1) {
+      target.dispatchEvent(new Event("eleLeave", { bubbles: true }));
+      return;
+    }
+
+    const eleIndex = pointIndexAtFraction(graphPos.x);
+
+    target.dispatchEvent(
+      new CustomEvent("eleMove", {
+        detail: {
+          distanceFraction: graphPos.x,
+          pointFraction: eleIndex / points.length,
+          eleIndex,
+        },
+        bubbles: true,
+      }),
+    );
+  }
+
+  function handleTouchmove(e: TouchEvent) {
+    handleMove(e.target as SVGSVGElement, {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    });
+  }
+
+  function handleMousemove(e: MouseEvent) {
+    handleMove(e.target as SVGSVGElement, { x: e.clientX, y: e.clientY });
+  }
+
+  function handleLeave(e: TouchEvent | MouseEvent) {
+    handleMove(e.target as SVGSVGElement, null);
+  }
+
+  el?.addEventListener("mousemove", handleMousemove);
+  el?.addEventListener("touchmove", handleTouchmove);
+  el?.addEventListener("touchstart", handleTouchmove);
+  el?.addEventListener("touchend", handleLeave);
+  el?.addEventListener("mouseleave", handleLeave);
+
+  const hoverMarker = document.querySelectorAll("path.hoverMarker");
+
+  window.addEventListener("eleMove", (e) => {
+    const eleIndex = (e as CustomEvent).detail.eleIndex as number;
+    const [cx, cy] = points[eleIndex];
+    const d = `M ${cx} ${cy} l 0.0001 0`;
+    for (const el of hoverMarker) {
+      (el as SVGPathElement).style.setProperty("d", `path("${d}")`);
+    }
+  });
+
+  window.addEventListener("eleLeave", (e) => {
+    for (const el of hoverMarker) {
+      (el as SVGPathElement).style.setProperty("d", `none`);
+    }
+  });
+</script>
+
 <svg
+  id="elevationGraph"
+  class="elevationGraph"
   height={HEIGHT}
   width="100%"
   viewBox=`0 0 ${WIDTH} ${HEIGHT}`
   xmlns="http://www.w3.org/2000/svg"
   preserveAspectRatio="none"
+  data-view-padding={P}
 >
   <defs>
     <linearGradient id="polyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -125,9 +238,24 @@ console.log(breakCoords);
     stroke-color="white"
     stroke-width={2}
   />
+
+  <NonScalingCircle
+    hidden
+    class="hoverMarker"
+    cx="-20"
+    cy="-20"
+    fill="var(--color-text-accent)"
+    r={7}
+    stroke-color="white"
+    stroke-width={2}
+  />
 </svg>
 
 <style>
+  .elevationGraph {
+    overflow: visible;
+  }
+
   .eleLine {
     fill: none;
     stroke: var(--color-text-accent);
