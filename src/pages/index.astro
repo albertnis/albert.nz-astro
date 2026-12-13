@@ -101,6 +101,9 @@ const HUE_VXT = 8;
           Mostly an unusual combination of NZ adventures, home automation and
           technology
         </p>
+        <div class="postsControls">
+          <a href="/map">Map</a>
+        </div>
         <ul class="postList">
           {posts.map((post) => (
             <li>
@@ -145,9 +148,64 @@ const HUE_VXT = 8;
       var(--spacing-page-gutter);
   }
 
+  .postsControls {
+    margin: var(--spacing-page-gutter);
+
+    a,
+    a:link,
+    a:visited {
+      display: inline-block;
+      background: var(--color-page-bg-overlay);
+      padding: 0.25em 0.5em;
+      border-radius: 5px;
+      color: inherit;
+      text-decoration: none;
+      position: relative;
+      transition:
+        color 0.1s,
+        background 0.1s;
+
+      &:after {
+        content: "X";
+        position: absolute;
+        left: -3%;
+        top: 50%;
+        width: 100%;
+        text-align: center;
+        line-height: 0;
+        font-weight: 700;
+        filter: blur(16px);
+        font-size: 0;
+        z-index: -1;
+        color: light-dark(var(--accent-4), var(--accent-6));
+        transition: font-size 0.5s ease-in-out;
+      }
+
+      &:hover {
+        background-color: var(--color-text);
+        color: var(--color-text-invert);
+
+        &:after {
+          font-size: 4em;
+          animation: rotate 4s ease-in-out infinite;
+        }
+      }
+    }
+  }
+
   .postList {
     list-style: none;
     margin: var(--spacing-page-gutter);
     padding: 0;
+  }
+
+  @keyframes rotate {
+    to {
+      transform: rotate(0);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
   }
 </style>

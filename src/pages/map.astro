@@ -5,7 +5,7 @@ import InteractiveFullMap from "../components/InteractiveFullMap.astro";
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" style="--hue: 305deg">
   <head>
     <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
   </head>
@@ -13,3 +13,9 @@ import InteractiveFullMap from "../components/InteractiveFullMap.astro";
     <InteractiveFullMap />
   </body>
 </html>
+
+<style>
+  body {
+    height: 100%;
+  }
+</style>

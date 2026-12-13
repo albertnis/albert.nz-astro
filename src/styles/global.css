@@ -22,8 +22,10 @@
   --neutral-9: oklch(98% 0.003 var(--hue));
 
   --color-page-bg: light-dark(var(--neutral-8), var(--neutral-2));
+  --color-page-bg-overlay: light-dark(var(--neutral-7), var(--neutral-3));
   --color-text-highcontrast: light-dark(var(--neutral-0), var(--neutral-9));
   --color-text: light-dark(var(--neutral-2), var(--neutral-7));
+  --color-text-invert: light-dark(var(--neutral-7), var(--neutral-2));
   --color-text-accent: light-dark(var(--accent-3), var(--accent-7));
   --color-text-subtle: light-dark(var(--neutral-3), var(--neutral-6));
 
@@ -36,6 +38,8 @@
     --spacing-page-gutter: 16px;
     --spacing-section: 72px;
   }
+
+  height: 100%;
 }
 
 body {
@@ -51,6 +55,7 @@ body {
   color: var(--color-text);
   background-color: var(--color-page-bg);
   transition: background-color 500ms ease-out;
+  min-height: 100%;
 }
 
 main {
