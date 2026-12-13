@@ -3,6 +3,7 @@ import { fetchMapboxImage } from "../plugins/fetchMapboxImage";
 import { Image } from "astro:assets";
 import InteractiveMap from "./InteractiveMap.astro";
 import type { CollectionEntry } from "astro:content";
+import RoutePlaceholder from "./RoutePlaceholder.astro";
 import { MAPBOX_ASPECT_RATIO } from "../consts";
 
 interface Props {
@@ -18,16 +19,10 @@ const images = await fetchMapboxImage(geoRoute);
 ---
 
 <div class="container">
-  <Image
-    class="dark mapImage bg"
-    src={images.dark}
-    alt=""
-    aria-hidden
-    height={IMAGE_H}
-    width={IMAGE_W}
-    format="webp"
-    widths={[30]}
-  />
+  <div class="routePlaceholder">
+    <RoutePlaceholder route={geoRoute.data.pathData.lowRes} />
+  </div>
+
   <Image
     class="dark mapImage"
     src={images.dark}
@@ -36,16 +31,6 @@ const images = await fetchMapboxImage(geoRoute);
     height={IMAGE_H}
     width={IMAGE_W}
     format="webp"
-  />
-  <Image
-    class="light mapImage bg"
-    src={images.light}
-    alt=""
-    aria-hidden
-    height={IMAGE_H}
-    width={IMAGE_W}
-    format="webp"
-    widths={[30]}
   />
   <Image
     class="light mapImage"
@@ -69,6 +54,16 @@ const images = await fetchMapboxImage(geoRoute);
     overflow: hidden;
   }
 
+  .routePlaceholder {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    max-width: none;
+    max-height: none;
+    background-color: light-dark(#d8e8cb, #55674a);
+  }
+
   .mapImage {
     position: absolute;
     width: 100%;
@@ -76,15 +71,6 @@ const images = await fetchMapboxImage(geoRoute);
     object-fit: contain;
     max-width: none;
     max-height: none;
-
-    &.bg {
-      object-fit: cover;
-      top: -10px;
-      left: -10px;
-      height: calc(100% + 20px);
-      width: calc(100% + 20px);
-      filter: blur(10px);
-    }
 
     &.dark {
       display: none;

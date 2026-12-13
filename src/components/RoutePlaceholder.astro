@@ -1,0 +1,83 @@
+---
+import type { LineString } from "geojson";
+import { padBounds } from "../plugins/map";
+
+interface Props {
+  route: LineString;
+}
+
+const {
+  route: { coordinates, bbox },
+} = Astro.props;
+
+const R = 6378137;
+const maxLat = 85.051129;
+
+function project([lon, anyLat]: [number, number]) {
+  const lat = Math.max(-maxLat, Math.min(maxLat, anyLat));
+  const lambda = (lon * Math.PI) / 180;
+  const phi = (lat * Math.PI) / 180;
+
+  return [R * lambda, -R * Math.log(Math.tan(Math.PI / 4 + phi / 2))];
+}
+
+function projectAndScale([lon, lat]: [number, number]) {
+  const projected = project([lon, lat]);
+  const scaled = [projected[0] / 1000, projected[1] / 1000];
+  const rounded = [
+    Math.round(scaled[0] * 1000) / 1000,
+    Math.round(scaled[1] * 1000) / 1000,
+  ];
+  return rounded;
+}
+
+const pbox = padBounds(bbox!);
+const [west, south, east, north] = pbox;
+const corners = [
+  projectAndScale([west, south]),
+  projectAndScale([east, north]),
+];
+
+const xs = corners.map(([x]) => x);
+const ys = corners.map(([, y]) => y);
+
+const minX = Math.min(...xs);
+const maxX = Math.max(...xs);
+const minY = Math.min(...ys);
+const maxY = Math.max(...ys);
+
+const viewBox = `${minX} ${minY} ${maxX - minX} ${maxY - minY}`;
+
+const linePoints = coordinates
+  .map(([lon, lat]) => projectAndScale([lon, lat]))
+  .map(([lon, lat]) => `${lon},${lat}`)
+  .join(" ");
+---
+
+{pbox && (
+  <svg
+    class="routePlaceholder"
+    viewBox={viewBox}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <polyline
+      class="routeLine"
+      points={linePoints}
+      vector-effect="non-scaling-stroke"
+    />
+  </svg>
+)}
+
+<style>
+  svg {
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+  }
+  .routeLine {
+    stroke-width: 3px;
+    stroke: var(--color-text-accent);
+    fill: none;
+    stroke-linejoin: round;
+  }
+</style>
