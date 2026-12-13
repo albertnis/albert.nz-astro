@@ -84,14 +84,12 @@ const geoRoute = await getGeoRoute(id);
         </div>
       </article>
     </main>
-    <div class="footer">
-      <Footer />
-    </div>
+    <Footer />
   </body>
 </html>
 
 <style>
-  .footer {
+  :global(footer) {
     grid-column: span 2;
   }
 
