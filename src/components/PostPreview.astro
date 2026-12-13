@@ -1,5 +1,5 @@
 ---
-import type { CollectionEntry } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
 import GeoRoutePreviewMetadata from "./GeoRoutePreviewMetadata.astro";
 import { randomHueFromSlug } from "../plugins/hue";
 
@@ -10,16 +10,16 @@ interface Props {
 const { post } = Astro.props;
 
 async function getGeoRoute(postId: string) {
-  const response = await fetch(
-    new URL(`/data/posts/${postId}/geoRoutes.json`, Astro.url),
+  const geoRoutes = await getCollection(
+    "geoRoutes",
+    (gr) => (gr.data.blog as unknown as string) === postId,
   );
-  if (response.status === 404) {
-    return;
+
+  if (geoRoutes.length > 1) {
+    console.warn(`Post ${postId} has multiple routes`);
   }
 
-  const geoRoutes = (await response.json()) as CollectionEntry<"geoRoutes">[];
-  const geoRoute = geoRoutes.at(0);
-  return geoRoute;
+  return geoRoutes.at(0);
 }
 
 const geoRoute = await getGeoRoute(post.id);

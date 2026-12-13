@@ -3,6 +3,7 @@ import { fetchMapboxImage } from "../plugins/fetchMapboxImage";
 import { Image } from "astro:assets";
 import InteractiveMap from "./InteractiveMap.astro";
 import type { CollectionEntry } from "astro:content";
+import { MAPBOX_ASPECT_RATIO } from "../consts";
 
 interface Props {
   geoRoute: CollectionEntry<"geoRoutes">;
@@ -19,7 +20,8 @@ const images = await fetchMapboxImage(geoRoute);
     src={images.dark}
     alt=""
     aria-hidden
-    height={768}
+    height={IMAGE_H}
+    width={IMAGE_W}
     format="webp"
     widths={[30]}
   />
@@ -28,7 +30,8 @@ const images = await fetchMapboxImage(geoRoute);
     src={images.dark}
     alt=""
     aria-hidden
-    height={768}
+    height={IMAGE_H}
+    width={IMAGE_W}
     format="webp"
   />
   <Image
@@ -36,7 +39,8 @@ const images = await fetchMapboxImage(geoRoute);
     src={images.light}
     alt=""
     aria-hidden
-    height={768}
+    height={IMAGE_H}
+    width={IMAGE_W}
     format="webp"
     widths={[30]}
   />
@@ -45,7 +49,8 @@ const images = await fetchMapboxImage(geoRoute);
     src={images.light}
     alt=""
     aria-hidden
-    height={768}
+    height={IMAGE_H}
+    width={IMAGE_W}
     format="webp"
   />
   <InteractiveMap id={geoRoute.id} />

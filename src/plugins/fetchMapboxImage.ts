@@ -1,19 +1,19 @@
-import type { ImageMetadata } from "astro";
-import type { GeoRoute } from "./geo/types";
 import path from "node:path";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
-import { workspaceRoot } from "../consts";
+import { MAPBOX_ASPECT_RATIO, workspaceRoot } from "../consts";
 import type { Feature } from "geojson";
 import { MAPBOX_STYLE_ID_DARK, MAPBOX_STYLE_ID_LIGHT } from "../consts";
 import { padBounds } from "./map";
 import type { CollectionEntry } from "astro:content";
+import { fileURLToPath } from "node:url";
+import { publicDir } from "astro:config/server";
 
 const CACHE_DIR = path.resolve(workspaceRoot, "src/.cache/mapbox");
 
 interface LightDarkImage {
-  light: ImageMetadata;
-  dark: ImageMetadata;
+  light: string;
+  dark: string;
 }
 
 export async function fetchMapboxImage(
@@ -27,10 +27,16 @@ export async function fetchMapboxImage(
   return { light, dark };
 }
 
+const MAPBOX_IMAGE_DIR = "mapbox";
+
 export async function fetchMapboxImageForScheme(
   geoRoute: CollectionEntry<"geoRoutes">,
   schema: "light" | "dark",
-): Promise<ImageMetadata> {
+): Promise<string> {
+  const publicPath = `${MAPBOX_IMAGE_DIR}/${geoRoute.id}-${schema}.webp`;
+  const publicRoot = fileURLToPath(publicDir);
+  const destFile = path.resolve(publicRoot, publicPath);
+  await fs.mkdir(path.dirname(destFile), { recursive: true });
   await fs.mkdir(CACHE_DIR, { recursive: true });
 
   const styleId =
@@ -57,7 +63,7 @@ export async function fetchMapboxImageForScheme(
   };
 
   const height = 550;
-  const width = height * 1.5;
+  const width = height * MAPBOX_ASPECT_RATIO;
   const bbox = padBounds(geoRoute.data.pathData.lowRes.bbox);
   const url = `https://api.mapbox.com/styles/v1/${styleId}/static/geojson(${encodeURIComponent(JSON.stringify(geoJson))})/[${bbox.join(",")}]/${width}x${height}@2x.webp?access_token=${import.meta.env.PUBLIC_MAPBOX_ACCESS_TOKEN}`;
 
@@ -66,10 +72,10 @@ export async function fetchMapboxImageForScheme(
     .update(url)
     .digest("hex")
     .slice(0, 16);
-  const filePath = path.join(CACHE_DIR, `${hash}.webp`);
+  const cachePath = path.join(CACHE_DIR, `${hash}.webp`);
 
   try {
-    await fs.access(filePath);
+    await fs.access(cachePath);
   } catch {
     const res = await fetch(url, {
       headers: {
@@ -84,11 +90,12 @@ export async function fetchMapboxImageForScheme(
     }
 
     const buffer = Buffer.from(await res.arrayBuffer());
-    await fs.writeFile(filePath, buffer);
+    await fs.writeFile(cachePath, buffer);
   }
 
-  // Importing from src/ hands the file to Astro's local asset pipeline
-  const mod = await import(/* @vite-ignore */ `${filePath}`);
+  await fs.rm(destFile, { force: true });
+  await fs.link(cachePath, destFile);
 
-  return mod.default as ImageMetadata;
+  // Importing from src/ hands the file to Astro's local asset pipeline
+  return `/${publicPath}`;
 }
