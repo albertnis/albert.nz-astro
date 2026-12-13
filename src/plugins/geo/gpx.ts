@@ -4,7 +4,7 @@ import fs from "fs/promises";
 import { haversineDistanceMetres } from "./haversineDistanceMetres";
 import crypto from "node:crypto";
 import path from "node:path";
-import { workspaceRoot } from "../../../astro.config.mjs";
+import { workspaceRoot } from "../../consts";
 
 const BREAK_THRESHOLD_MS = 4 * 60 * 60 * 1000;
 const DISTANCE_CORRECTION_MULTIPLIER = 0.9;

@@ -3,7 +3,7 @@ import type { GeoRoute } from "./geo/types";
 import path from "node:path";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
-import { workspaceRoot } from "../../astro.config.mjs";
+import { workspaceRoot } from "../consts";
 import type { Feature } from "geojson";
 import { MAPBOX_STYLE_ID_DARK, MAPBOX_STYLE_ID_LIGHT } from "../consts";
 import { padBounds } from "./map";
@@ -45,7 +45,15 @@ export async function fetchMapboxImageForScheme(
       "stroke-width": "4",
       stroke: lineColor,
     },
-    geometry: geoRoute.data.pathData.lowRes,
+    geometry: {
+      ...geoRoute.data.pathData.lowRes,
+      coordinates: geoRoute.data.pathData.lowRes.coordinates.map(
+        ([lon, lat]) => [
+          Math.round(lon * 1e5) / 1e5,
+          Math.round(lat * 1e5) / 1e5,
+        ],
+      ),
+    },
   };
 
   const height = 550;

@@ -1,5 +1,5 @@
-// Place any global data in this file.
-// You can import this data from anywhere in your site by using the `import` keyword.
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const SITE_TITLE = "Albert Nisbet";
 export const SITE_DESCRIPTION =
@@ -15,3 +15,8 @@ export const MAP_PRESET_BBOXES: Record<
 > = {
   nz: [165.410156, -49.715007, 181.494141, -33.051646],
 };
+
+export const workspaceRoot = resolve(
+  dirname(fileURLToPath(new URL(import.meta.url))),
+  "..",
+);
