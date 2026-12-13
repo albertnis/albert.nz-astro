@@ -9,6 +9,9 @@ interface Props {
   geoRoute: CollectionEntry<"geoRoutes">;
 }
 
+const IMAGE_H = 768;
+const IMAGE_W = IMAGE_H * MAPBOX_ASPECT_RATIO;
+
 const { geoRoute } = Astro.props;
 
 const images = await fetchMapboxImage(geoRoute);

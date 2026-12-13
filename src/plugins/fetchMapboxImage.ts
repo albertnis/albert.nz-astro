@@ -1,13 +1,14 @@
 import path from "node:path";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
-import { MAPBOX_ASPECT_RATIO, workspaceRoot } from "../consts";
+import { MAPBOX_ASPECT_RATIO } from "../consts";
 import type { Feature } from "geojson";
 import { MAPBOX_STYLE_ID_DARK, MAPBOX_STYLE_ID_LIGHT } from "../consts";
 import { padBounds } from "./map";
 import type { CollectionEntry } from "astro:content";
 import { fileURLToPath } from "node:url";
 import { publicDir } from "astro:config/server";
+import { workspaceRoot } from "../workspaceRoot";
 
 const CACHE_DIR = path.resolve(workspaceRoot, "src/.cache/mapbox");
 
