@@ -20,18 +20,18 @@ export const HexTheme = z.object({
 });
 type HexTheme = z.infer<typeof HexTheme>;
 
+export function oklchToHex(oklchString: string) {
+  const mapped = toGamut("rgb", "oklch")(oklchString);
+  if (!mapped) {
+    throw new Error(`Invalid color: ${oklchString}`);
+  }
+
+  return formatHex(mapped);
+}
+
 export function hueToRgbTheme(hue: number): HexTheme {
   const accent3 = `oklch(48% 0.22 ${hue}deg)`;
   const accent7 = `oklch(81% 0.11 ${hue}deg)`;
-
-  function oklchToHex(oklchString: string) {
-    const mapped = toGamut("rgb", "oklch")(oklchString);
-    if (!mapped) {
-      throw new Error(`Invalid color: ${oklchString}`);
-    }
-
-    return formatHex(mapped);
-  }
 
   return {
     dark: oklchToHex(accent7),
