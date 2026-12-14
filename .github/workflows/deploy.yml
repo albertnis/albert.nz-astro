@@ -48,6 +48,8 @@ jobs:
             ${{ runner.os }}-srcCache-
 
       - name: Build
+        env:
+          PUBLIC_MAPBOX_ACCESS_TOKEN: ${{ secrets.PUBLIC_MAPBOX_ACCESS_TOKEN }}
         run: pnpm build
 
       - name: Deploy to Cloudflare Pages
