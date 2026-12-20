@@ -6,6 +6,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 import Logo from "../assets/logo.svg";
 import { getCollection } from "astro:content";
 import PostPreview from "../components/PostPreview.astro";
+import { getDuckEmailAddress } from "../plugins/email";
 
 const posts = (await getCollection("blog")).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
@@ -76,21 +77,8 @@ const HUE_VXT = 8;
           .
         </p>
         <p class="infoParagraph">
-          <b>Want to build something together?</b> Get in touch through{" "}
-          <a
-            href="https://linkedin.com/in/albertnis"
-            rel="noopener noreferrer nofollow"
-          >
-            LinkedIn
-          </a>{" "}
-          or find me on{" "}
-          <a
-            href="https://github.com/albertnis"
-            rel="noopener noreferrer nofollow"
-          >
-            GitHub
-          </a>
-          .
+          <b>Want to build something together?</b>{" "}
+          <a href={`mailto:${await getDuckEmailAddress()}`}>Get in touch</a>.
         </p>
       </section>
       <section aria-labelledby="postsHeading">
